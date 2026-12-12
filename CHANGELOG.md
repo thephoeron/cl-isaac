@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-12
+
+### Added
+
+- API documentation in `docs/`, in the style of [cl-falsify][]: one page per area, with an entry for every exported symbol giving its kind, syntax, arguments and values, the conditions it signals and an example checked on SBCL 2.6.11. A guide page keeps the getting-started recipes and FAQ, and adds notes on Windows, thread safety, copying contexts and ISAAC's security.
+- A self-test that fails when an exported symbol has no entry in `docs/`, or its entry has no example.
+
+### Changed
+
+- `docs/README.md` is now the index of the API documentation. The Jekyll configuration is unchanged.
+
 ## [2.0.0] - 2026-12-12
 
 ### Changed
