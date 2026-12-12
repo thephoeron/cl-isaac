@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking for saved 64-bit seeds:** ISAAC-64 now matches Bob Jenkins' reference `isaac64.c`. Before, its output differed from the first word, so every value it produces changes, and a saved ISAAC-64 seed replays to different numbers. ISAAC-32 output is unchanged.
+- Unit tests migrated from [Parachute][] to [cl-falsify][], with known-answer tests for both algorithms against Jenkins' reference output.
+- `CL-ISAAC` no longer uses `CL-USER`.
+- Docstrings for `INIT-KERNEL-SEED` and `INIT-SELF-SEED` say that they signal an error on Windows, which has no `/dev/urandom` or `/dev/random`.
+- The docstring for `INIT-COMMON-LISP-RANDOM-SEED` says that it is not for cryptographic use: on SBCL the initial `*RANDOM-STATE*` is the same at every start.
+
 ### Fixed
 
 - Error "The value -1 is not of type (UNSIGNED-BYTE 64) when setting slot CL-ISAAC::RANDCNT of structure CL-ISAAC:ISAAC64-CTX".
@@ -13,6 +21,14 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
   This error happened when you set optimization policy `SAFETY > 0` in SBCL.
   
   Closes issue https://github.com/thephoeron/cl-isaac/issues/12.
+- ISAAC-64: step 0 of the mix was missing its NOT, and both table lookups used the wrong shift (`ind()` in `isaac64.c` indexes 8-byte words).
+- Registers `B` and `C` now wrap at 32 or 64 bits as in Jenkins' code. Before, `B` grew past its slot type, which signalled a `TYPE-ERROR` on SBCL at `SAFETY > 0` and silently held a bignum elsewhere.
+- `COPY-ISAAC-CTX` and `COPY-ISAAC64-CTX` now copy the state vectors, so a copy no longer shares state with the original.
+- `JENKINS-OUTPUT-64` and the 64-bit self test are no longer limited to `:x86-64`, so they exist on every implementation.
+
+### Removed
+
+- The unused Prove suite in `t/`.
 
 ## [1.0.8] - 2023-06-21
 
@@ -72,5 +88,6 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 [Prove]: https://github.com/fukamachi/prove
 [Parachute]: https://github.com/Shinmera/parachute
+[cl-falsify]: https://github.com/thephoeron/cl-falsify
 [Keep a Changelog]: https://keepachangelog.com/en/1.0.0/
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
