@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-12
+
 ### Changed
 
 - **Breaking for saved 64-bit seeds:** ISAAC-64 now matches Bob Jenkins' reference `isaac64.c`. Before, its output differed from the first word, so every value it produces changes, and a saved ISAAC-64 seed replays to different numbers. ISAAC-32 output is unchanged.
