@@ -1,15 +1,19 @@
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: test/test-suite.lisp
+
 (in-package :cl-isaac/test)
 
-(define-test cl-isaac)
+;;; The cl-falsify suites for CL-ISAAC.  Run them with
+;;; (asdf:test-system :cl-isaac), or (cl-falsify:run 'cl-isaac/test:all).
 
-(define-test (cl-isaac sanity-check)
-  (is = (+ 1 1) 2)
-  (is = (* 2 2) 4)
-  (is = (length "four") 4)
-  (of-type (unsigned-byte 8) #xFF)
-  (of-type (unsigned-byte 16) #xFFFF)
-  (of-type (unsigned-byte 32) #xFFFFFFFF)
-  (of-type (unsigned-byte 64) #xFFFFFFFFFFFFFFFF)
-  (with-fixtures '(*isaac32-ctx* *isaac64-ctx*)
-    (of-type null *isaac32-ctx*)
-    (of-type null *isaac64-ctx*)))
+(defsuite all :documentation "Every test of CL-ISAAC.")
+(defsuite isaac32 :parent all :documentation "The ISAAC-32 generator.")
+(defsuite isaac64 :parent all :documentation "The ISAAC-64 generator.")
+(defsuite api :parent all :documentation "Seeding and output functions.")
+
+(defparameter +mask32+ #xFFFFFFFF)
+(defparameter +mask64+ #xFFFFFFFFFFFFFFFF)
+
+(defun windows-p ()
+  "True on Windows, where the kernel seeds have no device to read."
+  #+(or windows win32 mswindows) t
+  #-(or windows win32 mswindows) nil)

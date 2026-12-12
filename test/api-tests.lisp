@@ -1,20 +1,49 @@
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: test/api-tests.lisp
+
 (in-package :cl-isaac/test)
 
-(define-test (cl-isaac api)
-  (define-test cl-random-seed
-    (true (isaac:init-common-lisp-random-seed))
-    (true (isaac:init-common-lisp-random-seed :is64 t))
-    (of-type isaac:isaac-ctx (isaac:init-common-lisp-random-seed))
-    (of-type isaac:isaac64-ctx (isaac:init-common-lisp-random-seed :is64 t)))
-  (define-test kernel-seed
-    (skip-on (windows) "Kernel Seeds are not currently supported on Windows."
-      (true (isaac:init-kernel-seed))
-      (true (isaac:init-kernel-seed :is64 t))
-      (of-type isaac:isaac-ctx (isaac:init-kernel-seed))
-      (of-type isaac:isaac64-ctx (isaac:init-kernel-seed :is64 t))))
-  (define-test self-seed
-    (skip-on (windows) "Self Seeds are not currently supported on Windows."
-      (true (isaac:init-self-seed :count 3))
-      (true (isaac:init-self-seed :count 3 :is64 t))
-      (of-type isaac:isaac-ctx (isaac:init-self-seed :count 3))
-      (of-type isaac:isaac64-ctx (isaac:init-self-seed :count 3 :is64 t)))))
+(deftest cl-random-seed (:suite api :claim "INIT-COMMON-LISP-RANDOM-SEED returns a context of the asked-for width")
+  (expect (typep (init-common-lisp-random-seed) 'isaac-ctx))
+  (expect (typep (init-common-lisp-random-seed :is64 t) 'isaac64-ctx)))
+
+(deftest cl-random-seed-follows-random-state
+    (:suite api :claim "INIT-COMMON-LISP-RANDOM-SEED is decided by *RANDOM-STATE*, so it repeats when the state does")
+  (let ((state (make-random-state nil)))
+    (flet ((first-word (is64)
+             (let ((*random-state* (make-random-state state)))
+               (if is64
+                   (rand64 (init-common-lisp-random-seed :is64 t))
+                   (rand32 (init-common-lisp-random-seed))))))
+      (expect-equal (first-word nil) (first-word nil))
+      (expect-equal (first-word t) (first-word t)))))
+
+(deftest kernel-seed (:suite api :skip (and (windows-p) "Windows has no /dev/urandom or /dev/arandom.")
+                      :claim "INIT-KERNEL-SEED returns a context of the asked-for width")
+  (expect (typep (init-kernel-seed) 'isaac-ctx))
+  (expect (typep (init-kernel-seed :is64 t) 'isaac64-ctx)))
+
+(deftest kernel-seed-differs (:suite api :skip (and (windows-p) "Windows has no /dev/urandom or /dev/arandom.")
+                              :claim "Two kernel seeds give different streams")
+  (expect (/= (rand32 (init-kernel-seed)) (rand32 (init-kernel-seed))))
+  (expect (/= (rand64 (init-kernel-seed :is64 t)) (rand64 (init-kernel-seed :is64 t)))))
+
+(deftest self-seed (:suite api :skip (and (windows-p) "Self seeds read the kernel seed, which Windows lacks.")
+                    :claim "INIT-SELF-SEED returns a context of the asked-for width")
+  (expect (typep (init-self-seed :count 3) 'isaac-ctx))
+  (expect (typep (init-self-seed :count 3 :is64 t) 'isaac64-ctx)))
+
+(deftest jenkins-output-files (:suite api :claim "JENKINS-OUTPUT and JENKINS-OUTPUT-64 write two blocks in Jenkins' layout")
+  (let ((p32 (merge-pathnames "cl-isaac-jenkins-32.txt" (uiop:temporary-directory)))
+        (p64 (merge-pathnames "cl-isaac-jenkins-64.txt" (uiop:temporary-directory))))
+    (unwind-protect
+         (progn
+           (jenkins-output p32)
+           (jenkins-output-64 p64)
+           (flet ((lines (p) (uiop:read-file-lines p)))
+             ;; 512 words, 8 to a line: 64 lines of 64 hex digits, or of 128 for ISAAC-64
+             (expect-equal 64 (length (lines p32)))
+             (expect (every (lambda (l) (= 64 (length l))) (lines p32)))
+             (expect-equal 64 (length (lines p64)))
+             (expect (every (lambda (l) (= 128 (length l))) (lines p64)))))
+      (uiop:delete-file-if-exists p32)
+      (uiop:delete-file-if-exists p64))))
