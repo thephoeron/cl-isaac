@@ -42,3 +42,27 @@
     (expect-equal (append (reverse (subseq expected 0 256))
                           (reverse (subseq expected 256)))
                   (loop repeat 512 collect (rand32 ctx)))))
+
+;;; test/data/isaac64-vect.txt is the output of main() in
+;;; https://burtleburtle.net/bob/c/isaac64.c, fetched 2026-12-12 and compiled
+;;; with gcc on x86-64 Linux: the same all-zero seed and randinit(TRUE), then
+;;; two blocks of 256 64-bit words, four to a line.
+
+(deftest isaac64-matches-reference
+    (:suite known-answers :claim "ISAAC-64 seeded with zeros gives Jenkins' isaac64.c output, all 512 words")
+  (let ((expected (read-hex-words (data-file "isaac64-vect.txt") 16))
+        (ctx (init-null-seed :is64 t)))
+    (expect-equal 512 (length expected))
+    (expect-equal expected
+                  (loop repeat 2
+                        do (generate-next-isaac64-block ctx)
+                        append (coerce (isaac64-ctx-randrsl ctx) 'list)))))
+
+(deftest isaac64-rand64-matches-reference
+    (:suite known-answers :claim "RAND64 hands out each reference block from its last word to its first")
+  (let ((expected (read-hex-words (data-file "isaac64-vect.txt") 16))
+        (ctx (init-null-seed :is64 t)))
+    (loop repeat 256 do (rand64 ctx))
+    (expect-equal (append (reverse (subseq expected 0 256))
+                          (reverse (subseq expected 256)))
+                  (loop repeat 512 collect (rand64 ctx)))))

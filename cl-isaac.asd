@@ -49,7 +49,8 @@
                              (:file "isaac64-tests")
                              (:file "api-tests")
                              (:file "known-answer-tests")
-                             (:static-file "data/randvect.txt"))))
+                             (:static-file "data/randvect.txt")
+                             (:static-file "data/isaac64-vect.txt"))))
   :perform (asdf:test-op (op c) (uiop:symbol-call :cl-falsify :test-system "CL-ISAAC/TEST:ALL")))
 
 (defparameter *isaac-version* (asdf:component-version (asdf:find-system :cl-isaac))
