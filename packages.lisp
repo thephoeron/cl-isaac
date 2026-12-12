@@ -8,7 +8,7 @@
 
 (defpackage #:cl-isaac
   (:nicknames #:isaac)
-  (:use :cl :cl-user)
+  (:use :cl)
   (:export ;; ISAAC-32
            #:isaac-ctx
            #:isaac-ctx-p
