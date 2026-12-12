@@ -31,7 +31,7 @@
   :in-order-to ((asdf:test-op (asdf:test-op :cl-isaac/test))))
 
 (defsystem cl-isaac/test
-  :description "Parachute test suite for CL-ISAAC."
+  :description "cl-falsify test suite for CL-ISAAC."
   :version (:read-file-form "VERSION")
   :author "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
   :homepage "https://thephoeron.common-lisp.dev/cl-isaac"
@@ -39,7 +39,7 @@
   :bug-tracker "https://gitlab.common-lisp.net/thephoeron/cl-isaac/-/issues"
   :mailto "thephoeron@protonmail.com"
   :license "BSD Simplified"
-  :depends-on (:cl-isaac :parachute :trivial-features)
+  :depends-on (:cl-isaac :cl-falsify)
   :serial t
   :components ((:module "test"
                 :serial t
@@ -48,8 +48,10 @@
                              (:file "isaac32-tests")
                              (:file "isaac64-tests")
                              (:file "api-tests")
-                             (:file "report"))))
-  :perform (asdf:test-op (op c) (uiop:symbol-call :parachute :test :cl-isaac/test)))
+                             (:file "known-answer-tests")
+                             (:static-file "data/randvect.txt")
+                             (:static-file "data/isaac64-vect.txt"))))
+  :perform (asdf:test-op (op c) (uiop:symbol-call :cl-falsify :test-system "CL-ISAAC/TEST:ALL")))
 
 (defparameter *isaac-version* (asdf:component-version (asdf:find-system :cl-isaac))
   "A string denoting the current version of CL-ISAAC. Used for diagnostic output.")

@@ -9,7 +9,10 @@
 ;; Update Seed and Output functions to handle both 32 and 64 bit ISAAC algorithms
 
 (defun init-kernel-seed (&key (is64 nil))
-  "Initialize Kernel seed from /dev/arandom on BSD systems, /dev/urandom on Linux systems, or return an error.  If :is64 t, use ISAAC-64 context."
+  "Initialize Kernel seed from /dev/arandom on BSD systems, /dev/urandom on Linux systems, or return an error.  If :is64 t, use ISAAC-64 context.
+
+Windows has neither device, so on Windows this signals an error, and so
+does INIT-SELF-SEED, which calls it."
   (let ((ctx (if is64
                  (handler-case (make-isaac64-ctx) (error () nil))
                  (make-isaac-ctx))))
@@ -42,7 +45,13 @@
           (scramble ctx)))))
 
 (defun init-common-lisp-random-seed (&key (is64 nil))
-  "Initialize random seed from CL:RANDOM.  If :is64 t, use ISAAC-64 context."
+  "Initialize random seed from CL:RANDOM.  If :is64 t, use ISAAC-64 context.
+
+Not for cryptographic use: CL:RANDOM is not a cryptographic generator, and
+on some implementations (SBCL among them) the initial *RANDOM-STATE* is the
+same every time the image starts, so this seed repeats from run to run
+unless *RANDOM-STATE* has been seeded first, e.g. with (MAKE-RANDOM-STATE T).
+Use INIT-KERNEL-SEED or INIT-SELF-SEED where unpredictability matters."
   (let ((ctx (if is64
                  (handler-case (make-isaac64-ctx) (error () nil))
                  (make-isaac-ctx))))
@@ -114,7 +123,6 @@
           (format o "~(~8,'0x~)" (aref (isaac-ctx-randrsl ctx) j))
           (if (= 7 (logand j 7)) (terpri o)))))))
 
-#+:x86-64
 (defun jenkins-output-64 (filename)
   "Output ISAAC-64 block context to FILENAME using null seed."
   (let ((ctx (init-null-seed :is64 t)))
@@ -125,7 +133,6 @@
                   (format o "~(~16,'0x~)" (aref (isaac64-ctx-randrsl ctx) j))
                   (if (= 7 (logand j 7)) (terpri o)))))))
 
-#+:x86-64
 (defun test-self-seed-64 (filename)
   "Output ISAAC-64 block context to FILENAME using self-seed."
   (let ((ctx (init-self-seed :count 3 :is64 t)))

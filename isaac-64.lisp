@@ -6,9 +6,10 @@
 
 (in-package #:cl-isaac)
 
-;; TODO: proof these against ISAAC-64 implementation from http://burtleburtle.net/bob/rand/isaacafa.html
+;; Checked against Bob Jenkins' reference isaac64.c (https://burtleburtle.net/bob/c/isaac64.c):
+;; ind() indexes 8-byte words, so the table lookups shift by 3 and 11, not by 2 and 10.
 
-(defstruct isaac64-ctx
+(defstruct (isaac64-ctx (:copier nil))
   (randcnt 0 :type (unsigned-byte 64))
   (randrsl (make-array 256 :element-type '(unsigned-byte 64) :initial-element 0)
            :type (simple-array (unsigned-byte 64) (256)))
@@ -18,34 +19,46 @@
   (b 0 :type (unsigned-byte 64))
   (c 0 :type (unsigned-byte 64)))
 
+(defun copy-isaac64-ctx (ctx)
+  "Return a copy of the ISAAC-64 context CTX that shares no state with it.
+The copier DEFSTRUCT would make is shallow, so the copy and CTX would share
+their RANDRSL and RANDMEM arrays and disturb each other's output."
+  (let ((new (copy-structure ctx)))
+    (setf (isaac64-ctx-randrsl new) (copy-seq (isaac64-ctx-randrsl ctx))
+          (isaac64-ctx-randmem new) (copy-seq (isaac64-ctx-randmem ctx)))
+    new))
+
 (defun generate-next-isaac64-block (ctx)
   ;(declare (optimize (speed 3) (safety 0)))
-  (incf (isaac64-ctx-c ctx))
-  (incf (isaac64-ctx-b ctx) (isaac64-ctx-c ctx))
+  ;; c and b are 64-bit registers that wrap, as in Jenkins' isaac64.c (++cc; bb += cc).
+  (setf (isaac64-ctx-c ctx) (logand #xFFFFFFFFFFFFFFFF (1+ (isaac64-ctx-c ctx))))
+  (setf (isaac64-ctx-b ctx) (logand #xFFFFFFFFFFFFFFFF (+ (isaac64-ctx-b ctx) (isaac64-ctx-c ctx))))
   (loop for i from 0 below 256 do
     (setf (isaac64-ctx-a ctx)
-          (logxor (isaac64-ctx-a ctx)
-                  (the (unsigned-byte 64)
-                    (logand #xFFFFFFFFFFFFFFFF
-                        (ash (isaac64-ctx-a ctx)
-                            (ecase (logand i 3)
-                              ((0) 21)
-                              ((1) -5)
-                              ((2) 12)
-                              ((3) -33)))))))
+          (let* ((a (isaac64-ctx-a ctx))
+                 (mixed (logxor a (logand #xFFFFFFFFFFFFFFFF
+                                          (ash a (ecase (logand i 3)
+                                                   ((0) 21)
+                                                   ((1) -5)
+                                                   ((2) 12)
+                                                   ((3) -33)))))))
+            ;; Step 0 is ~(a ^ (a << 21)) in Jenkins' isaac64.c: the NOT matters.
+            (if (zerop (logand i 3))
+                (logxor mixed #xFFFFFFFFFFFFFFFF)
+                mixed)))
     (setf (isaac64-ctx-a ctx)
           (logand #xFFFFFFFFFFFFFFFF
                   (+ (isaac64-ctx-a ctx)
                      (aref (isaac64-ctx-randmem ctx) (logand (+ i 128) #xFF)))))
     (let* ((x (aref (isaac64-ctx-randmem ctx) i))
            (y (logand #xFFFFFFFFFFFFFFFF
-                      (+ (aref (isaac64-ctx-randmem ctx) (logand (ash x -2) #xFF))
+                      (+ (aref (isaac64-ctx-randmem ctx) (logand (ash x -3) #xFF))
                          (isaac64-ctx-a ctx)
                          (isaac64-ctx-b ctx)))))
       (setf (aref (isaac64-ctx-randmem ctx) i) y)
       (setf (isaac64-ctx-b ctx)
             (logand #xFFFFFFFFFFFFFFFF
-                    (+ (aref (isaac64-ctx-randmem ctx) (logand (ash y -10) #xFF)) x)))
+                    (+ (aref (isaac64-ctx-randmem ctx) (logand (ash y -11) #xFF)) x)))
       (setf (aref (isaac64-ctx-randrsl ctx) i) (isaac64-ctx-b ctx)))))
 
 (defun rand64 (ctx)

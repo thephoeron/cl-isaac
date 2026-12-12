@@ -6,7 +6,7 @@
 
 (in-package #:cl-isaac)
 
-(defstruct isaac-ctx
+(defstruct (isaac-ctx (:copier nil))
   (randcnt 0 :type (unsigned-byte 32))
   (randrsl (make-array 256 :element-type '(unsigned-byte 32) :initial-element 0)
            :type (simple-array (unsigned-byte 32) (256)))
@@ -16,10 +16,20 @@
   (b 0 :type (unsigned-byte 32))
   (c 0 :type (unsigned-byte 32)))
 
+(defun copy-isaac-ctx (ctx)
+  "Return a copy of the ISAAC context CTX that shares no state with it.
+The copier DEFSTRUCT would make is shallow, so the copy and CTX would share
+their RANDRSL and RANDMEM arrays and disturb each other's output."
+  (let ((new (copy-structure ctx)))
+    (setf (isaac-ctx-randrsl new) (copy-seq (isaac-ctx-randrsl ctx))
+          (isaac-ctx-randmem new) (copy-seq (isaac-ctx-randmem ctx)))
+    new))
+
 (defun generate-next-isaac-block (ctx)
   ;(declare (optimize (speed 3) (safety 0)))
-  (incf (isaac-ctx-c ctx))
-  (incf (isaac-ctx-b ctx) (isaac-ctx-c ctx))
+  ;; c and b are 32-bit registers that wrap, as in Jenkins' rand.c (++cc; bb += cc).
+  (setf (isaac-ctx-c ctx) (logand #xFFFFFFFF (1+ (isaac-ctx-c ctx))))
+  (setf (isaac-ctx-b ctx) (logand #xFFFFFFFF (+ (isaac-ctx-b ctx) (isaac-ctx-c ctx))))
   (loop for i from 0 below 256 do
     (setf (isaac-ctx-a ctx)
           (logxor (isaac-ctx-a ctx)

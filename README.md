@@ -27,7 +27,7 @@ First, you need to create an isaac context.
 
 **WARNING - Thread Safety**: If your application is multi-threaded and you are passing in a seed variable, you must add a lock to the seed variable. With Bordeaux Threads it can be done with `bt2:with-lock`
 
-If you have a 64-bit implementation of Lisp on an x86-64 platform, you can set `:is64 t` to take advantage of the ISAAC-64 algorithm. There are four functions that do this:
+Set `:is64 t` to use the ISAAC-64 algorithm. It runs on any implementation, and is fastest where 64-bit words fit in a fixnum or are handled unboxed. There are four functions that take it:
 
 **isaac:init-self-seed** &key (count 1) (is64 nil) => *`<isaac context>`*
 
