@@ -33,7 +33,7 @@ NIL when LINE isn't such a heading."
                    (when (search "**Kind:**" body)
                      (dolist (name names)
                        (push (cons name (and (search "```lisp" body) t)) entries))))))
-          (dolist (line (uiop:read-file-lines path :external-format :utf-8))
+          (dolist (line (uiop:read-file-lines path :external-format uiop:*utf-8-external-format*))
             (let ((heading (and (plusp (length line)) (char= #\# (char line 0))
                                 (or (docs-heading-names line) :heading))))
               (cond (heading (finish)
