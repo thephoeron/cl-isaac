@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-14
+
+### Added
+
+- GitHub Actions CI on seven implementations (SBCL, Clozure CL, ECL, ABCL, Clasp, CLISP and CMUCL), each from its most recent binary release. The test suite passes on all seven.
+
+### Fixed
+
+- The two API documentation self-tests failed on CLISP, which rejects `:external-format :utf-8`. They now read `docs/` with `uiop:*utf-8-external-format*`. (#19)
+
 ## [2.0.1] - 2026-12-12
 
 ### Added

@@ -128,6 +128,20 @@ This library supports and is tested on the following platforms and Lisp implemen
 
 - [SBCL][] 2.3.4
 
+### Continuous integration
+
+GitHub Actions runs the test suite on seven implementations, each from its most recent binary release, on Ubuntu 24.04 (x86-64). Only SBCL's result decides whether a run passes; each of the others shows its own result. GCL isn't tested, because Quicklisp doesn't support it. Results on 2026-12-14:
+
+| Implementation | Version (where it comes from) | Result |
+|---|---|---|
+| [SBCL][] | 2.6.11 (sbcl.org binary release) | passes: 32 tests, 342 trials |
+| [Clozure CL][] | 1.14 (GitHub binary release, linuxx8664) | passes: 32 tests, 342 trials |
+| [ECL][] | 21.2.1 (Ubuntu's package `21.2.1+ds-4.1ubuntu2`; ECL publishes no Linux binaries) | passes: 32 tests, 342 trials |
+| [ABCL][] | 1.9.2 (abcl.org binary release, on OpenJDK 17.0.21.1) | passes: 32 tests, 342 trials |
+| [CLASP CL][] | 3.0.1-432-g90f0ff882 (the Clasp developers' nightly Ubuntu 24.04 package; its releases have no binaries) | passes: 32 tests, 342 trials |
+| [CLISP][] | 2.49.93+ (Ubuntu's package `1:2.49.20210628.gitde01f0f-3.1build3`; CLISP's last release, 2.49, is from 2010) | passes: 32 tests, 342 trials |
+| CMUCL | 21f (common-lisp.net 32-bit x86 binary release) | passes: 32 tests, 342 trials |
+
 ## SUPPORTING THIS PROJECT
 
 You can support this project by [sponsoring the contributors](https://github.com/thephoeron/cl-isaac/graphs/contributors) through GitHub Sponsors.
