@@ -18,9 +18,9 @@
   :version (:read-file-form "VERSION")
   :author "Doug Hoyte <doug@hoytech.com>"
   :maintainer "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
-  :homepage "https://thephoeron.common-lisp.dev/cl-isaac"
-  :source-control (:git "https://gitlab.common-lisp.net/thephoeron/cl-isaac")
-  :bug-tracker "https://gitlab.common-lisp.net/thephoeron/cl-isaac/-/issues"
+  :homepage "https://thephoeron.github.io/cl-isaac/"
+  :source-control (:git "https://github.com/thephoeron/cl-isaac.git")
+  :bug-tracker "https://github.com/thephoeron/cl-isaac/issues"
   :mailto "thephoeron@protonmail.com"
   :license "BSD Simplified"
   :serial t
@@ -34,9 +34,9 @@
   :description "cl-falsify test suite for CL-ISAAC."
   :version (:read-file-form "VERSION")
   :author "\"the Phoeron\" Colin J.E. Lupton <thephoeron@protonmail.com>"
-  :homepage "https://thephoeron.common-lisp.dev/cl-isaac"
-  :source-control (:git "https://gitlab.common-lisp.net/thephoeron/cl-isaac")
-  :bug-tracker "https://gitlab.common-lisp.net/thephoeron/cl-isaac/-/issues"
+  :homepage "https://thephoeron.github.io/cl-isaac/"
+  :source-control (:git "https://github.com/thephoeron/cl-isaac.git")
+  :bug-tracker "https://github.com/thephoeron/cl-isaac/issues"
   :mailto "thephoeron@protonmail.com"
   :license "BSD Simplified"
   :depends-on (:cl-isaac :cl-falsify)
