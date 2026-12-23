@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-23
+
+### Fixed
+
+- The system definitions gave gitlab.common-lisp.net as the source repository and bug tracker, but development is on GitHub. `:source-control` and `:bug-tracker` now point there, and `:homepage` points to the GitHub Pages site. No code has changed.
+
 ## [2.0.2] - 2026-12-14
 
 ### Added
