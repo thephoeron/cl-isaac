@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
+### Added
+
+- `init-kernel-seed` and `init-self-seed` work on Windows, on LispWorks, SBCL, Clozure CL and ABCL. The first three call `ProcessPrng`, or `BCryptGenRandom` where Windows lacks it, through their own foreign function interfaces, and ABCL uses Java's `SecureRandom`, so there are no new dependencies. Samuel Jimenez reported the problem and proposed a first solution in #5.
+- Tests of every random source, and CI jobs on Windows (SBCL, ABCL, and Clozure CL in 64 and 32 bits) and macOS (SBCL).
+
+### Changed
+
+- On Linux, the BSDs and macOS, LispWorks, SBCL and Clozure CL seed from `getentropy`, which needs no device file, and on Linux waits until the kernel's random number generator is ready. They read `/dev/urandom` only where `getentropy` is absent. Other Lisps still read `/dev/urandom`.
+- `/dev/arandom` is no longer tried.
+
+### Security
+
+- No device path is opened on Windows. `/dev/arandom` and `/dev/urandom` name ordinary files there, so a user able to create one could have chosen the seed.
+
 ## [2.0.3] - 2026-12-23
 
 ### Fixed

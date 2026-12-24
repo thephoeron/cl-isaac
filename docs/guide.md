@@ -44,9 +44,8 @@ rejection, or the low values come up more often:
 
 ## Things to know
 
-- **Windows.** `init-kernel-seed` and `init-self-seed` read
-  `/dev/arandom` or `/dev/urandom`, which Windows doesn't have, so there
-  they signal an error. CL-ISAAC has no Windows seed source yet.
+- **Windows.** `init-kernel-seed` and `init-self-seed` work on LispWorks,
+  SBCL, Clozure CL and ABCL. On any other Lisp they signal an error there.
 - **`init-common-lisp-random-seed` is not for security.** It seeds from
   `cl:random`, and on SBCL, among others, the initial `*random-state*` is
   the same at every start.
@@ -76,7 +75,7 @@ it unsuitable for things like web session IDs unless its output goes
 through a cryptographic hash.
 
 **A2)** CL-ISAAC is written in portable ANSI Common Lisp, apart from
-reading the kernel's random device, so it should perform similarly on
+asking the operating system for its seed, so it should perform similarly on
 every architecture your Lisp compiler targets. An early measurement found
 it roughly as fast as CMUCL 19d's Mersenne Twister on x86.
 

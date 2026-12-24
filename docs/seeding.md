@@ -13,13 +13,13 @@ Which seed to use:
 
 | Function | Seed comes from | Use it for |
 |---|---|---|
-| `init-kernel-seed` | The operating system's random device | Anything that must be unpredictable |
+| `init-kernel-seed` | The operating system's random numbers | Anything that must be unpredictable |
 | `init-self-seed` | Many kernel-seeded contexts | The same, with more mixing |
 | `init-common-lisp-random-seed` | `cl:random` | Simulations and tests; never for security |
 | `init-null-seed` | All zeros | Tests, and comparing with Jenkins' reference |
 
-`init-kernel-seed` and `init-self-seed` read `/dev/arandom` or
-`/dev/urandom`, so they signal an error on Windows, which has neither.
+`init-kernel-seed` and `init-self-seed` never fall back to a weaker source.
+They signal an error if the operating system's fails.
 
 ---
 
@@ -32,13 +32,25 @@ Which seed to use:
 **Syntax:** `(init-kernel-seed &key is64)`
 
 A new context seeded from the operating system: 256 words (1,024 bytes,
-or 2,048 for ISAAC-64) read from
-`/dev/arandom` if it can be opened, and otherwise from `/dev/urandom`,
-then passed to `scramble` or `scramble64`.
+or 2,048 for ISAAC-64), then passed to `scramble` or `scramble64`.
 
-**Signals:** `simple-error` ("couldn't open /dev/arandom or
-/dev/urandom") when neither device can be read, which is always the case on
-Windows.
+| System | Lisp | Source | If that is absent |
+|---|---|---|---|
+| Windows | LispWorks, SBCL, Clozure CL | `ProcessPrng` (Windows 8 and later) | `BCryptGenRandom` |
+| Windows | ABCL | Java's `SecureRandom` | |
+| Linux, BSD, macOS | LispWorks, SBCL, Clozure CL | `getentropy` | `/dev/urandom` |
+| Linux, BSD, macOS | Any other | `/dev/urandom` | |
+
+A source is passed over only when the system doesn't have it. On Windows
+the libraries are loaded only from the system directory, and no device
+path is opened, since a file of that name could belong to anyone. On
+Linux, `getentropy` waits until the kernel's random number generator is
+ready, which `/dev/urandom` may not do early in the system's start.
+
+The BSDs, and Windows versions without `ProcessPrng`, haven't been tested.
+
+**Signals:** `simple-error` when the source fails, or when there is none
+that this Lisp can use, as on Windows with a Lisp not in the table.
 
 ```lisp
 (isaac-ctx-p (init-kernel-seed))
@@ -73,7 +85,7 @@ With the default COUNT of 1, every seed word already comes from the
 kernel; each further round costs 256 more kernel seeds and 256 more
 scrambles.
 
-**Signals:** what `init-kernel-seed` signals, so an error on Windows.
+**Signals:** what `init-kernel-seed` signals.
 
 ```lisp
 (isaac-ctx-p (init-self-seed))
