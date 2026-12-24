@@ -27,6 +27,7 @@
   :components ((:file "packages")
                (:file "isaac-32")
                (:file "isaac-64")
+               (:file "entropy")
                (:file "cl-isaac"))
   :in-order-to ((asdf:test-op (asdf:test-op :cl-isaac/test))))
 

@@ -9,40 +9,21 @@
 ;; Update Seed and Output functions to handle both 32 and 64 bit ISAAC algorithms
 
 (defun init-kernel-seed (&key (is64 nil))
-  "Initialize Kernel seed from /dev/arandom on BSD systems, /dev/urandom on Linux systems, or return an error.  If :is64 t, use ISAAC-64 context.
+  "Return a context seeded by the operating system, or signal an error.  If :is64 t, use ISAAC-64 context.
 
-Windows has neither device, so on Windows this signals an error, and so
-does INIT-SELF-SEED, which calls it."
+The seed comes from ProcessPrng or BCryptGenRandom on Windows, and from
+getentropy or /dev/urandom elsewhere.  Signals an error if the source fails, or
+if there is none that this Lisp can use, and so does INIT-SELF-SEED, which
+calls it."
   (let ((ctx (if is64
                  (handler-case (make-isaac64-ctx) (error () nil))
                  (make-isaac-ctx))))
-    (if (and is64 ctx)
-        (progn
-          (or
-            (ignore-errors
-              (with-open-file (r "/dev/arandom" :direction :input :element-type '(unsigned-byte 64))
-                #1=(loop for i from 0 below 256 do
-                         (setf (aref (isaac64-ctx-randrsl ctx) i) (read-byte r)))
-                t))
-            (ignore-errors
-              (with-open-file (r "/dev/urandom" :direction :input :element-type '(unsigned-byte 64))
-                #1#
-                t))
-            (error "couldn't open /dev/arandom or /dev/urandom"))
-          (scramble64 ctx))
-        (progn
-          (or
-            (ignore-errors
-              (with-open-file (r "/dev/arandom" :direction :input :element-type '(unsigned-byte 32))
-                #2=(loop for i from 0 below 256 do
-                         (setf (aref (isaac-ctx-randrsl ctx) i) (read-byte r)))
-                t))
-            (ignore-errors
-              (with-open-file (r "/dev/urandom" :direction :input :element-type '(unsigned-byte 32))
-                #2#
-                t))
-            (error "couldn't open /dev/arandom or /dev/urandom"))
-          (scramble ctx)))))
+    (cond ((and is64 ctx)
+           (%randomize-words (isaac64-ctx-randrsl ctx) 8)
+           (scramble64 ctx))
+          (t
+           (%randomize-words (isaac-ctx-randrsl ctx) 4)
+           (scramble ctx)))))
 
 (defun init-common-lisp-random-seed (&key (is64 nil))
   "Initialize random seed from CL:RANDOM.  If :is64 t, use ISAAC-64 context.
