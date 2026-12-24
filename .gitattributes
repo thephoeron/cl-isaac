@@ -1,0 +1,2 @@
+# The CI scripts run in bash on Windows too, which needs LF line endings.
+*.sh text eol=lf
