@@ -29,7 +29,7 @@ that its output is the same on every run:
 
 **Kind:** structure type and its predicate.
 
-**Syntax:** `(isaac64-ctx-p object)`
+**Syntax:** `(isaac64-ctx-p object)` → boolean
 
 `isaac64-ctx` is the type of an ISAAC-64 context, defined with `defstruct`.
 Its slots, all typed:
@@ -57,7 +57,7 @@ otherwise.
 
 **Kind:** function (the structure's constructor).
 
-**Syntax:** `(make-isaac64-ctx &key randcnt randrsl randmem a b c)`
+**Syntax:** `(make-isaac64-ctx &key randcnt randrsl randmem a b c)` → context
 
 A new context, with every word of `randrsl` and `randmem` and every
 register 0 unless given. A new context is not seeded: pass it to
@@ -77,7 +77,7 @@ doesn't fit its slot's type. Other implementations may not check.
 
 **Kind:** function.
 
-**Syntax:** `(copy-isaac64-ctx ctx)`
+**Syntax:** `(copy-isaac64-ctx ctx)` → context
 
 A copy of the context CTX that shares no state with it: `randrsl` and
 `randmem` are copied too. The copy and CTX then give the same output, and
@@ -102,7 +102,8 @@ word; see the [changelog](https://github.com/thephoeron/cl-isaac/blob/master/CHA
 **Kind:** functions (the structure's slot readers), each with a `setf`
 writer.
 
-**Syntax:** `(isaac64-ctx-randrsl ctx)`, and so on for each slot.
+**Syntax:** `(isaac64-ctx-randrsl ctx)` → slot value, and so on for
+each slot.
 
 The value of the slot of the same name in the context CTX (see
 `isaac64-ctx`). Writing a slot changes the generator's state, so it is
@@ -128,7 +129,7 @@ an `isaac64-ctx` or a new value doesn't fit the slot's type.
 
 **Kind:** function.
 
-**Syntax:** `(generate-next-isaac64-block ctx)`
+**Syntax:** `(generate-next-isaac64-block ctx)` → NIL
 
 Run one round of ISAAC-64 on the context CTX: fill its `randrsl` with 256
 new words and update `randmem` and the registers. Returns NIL. It doesn't
@@ -148,7 +149,7 @@ That is the first word Jenkins' `isaac64.c` prints.
 
 **Kind:** function.
 
-**Syntax:** `(rand64 ctx)`
+**Syntax:** `(rand64 ctx)` → integer
 
 The next random 64-bit word from the context CTX, an integer from 0 to
 2^64 − 1. Words are handed out from the end of `randrsl` to its start;
@@ -165,7 +166,7 @@ when none are left, `rand64` generates the next block first.
 
 **Kind:** function.
 
-**Syntax:** `(rand-bits-64 ctx n)`
+**Syntax:** `(rand-bits-64 ctx n)` → integer
 
 A random integer from 0 to 2^N − 1, made from as many 64-bit words of the
 context CTX as N needs: one word for N up to 64, two up to 128, and so on.
@@ -213,7 +214,7 @@ your own way.
 
 **Kind:** function.
 
-**Syntax:** `(scramble64 ctx)`
+**Syntax:** `(scramble64 ctx)` → context
 
 Seed the context CTX from the 256 words in its `randrsl`, as Jenkins'
 `randinit(TRUE)` does: mix the seed into `randmem` in two passes,

@@ -9,15 +9,15 @@ The API of CL-ISAAC, one page per area. Every exported symbol of the
 Each entry gives:
 
 - its **kind** (function, macro or structure type);
-- its **syntax**: lambda list, or slots;
+- its **syntax**: lambda list, and what a function returns (→);
 - its **arguments and values**;
 - the **conditions it signals**, where there are any;
 - an **example**, run against the library.
 
 A self-test checks that every exported symbol has an entry with an
 example. Each reference page's examples run in order in a fresh image with
-CL-ISAAC loaded, and the values (`=>`) shown are what they gave on SBCL
-2.6.11.
+CL-ISAAC loaded, and the values (`=>`) and conditions (`;; signals`) shown
+are what they gave on SBCL 2.6.11.
 
 | Page | Covers |
 |---|---|
@@ -40,6 +40,8 @@ Conventions used on every page:
 
 CL-ISAAC Algorithm Logo converted to PNG from the original GIF logo for the ISAAC algorithm on [Bob Jenkins' ISAAC-32 and ISAAC-64](http://burtleburtle.net/bob/rand/isaac.html) page.
 
-Copyright &copy; 2023, "the Phoeron" Colin J.E. Lupton.
+Copyright &copy; 2008 Doug Hoyte, HCSW; &copy; 2023&ndash;2026 "the Phoeron" Colin J.E. Lupton. Released under the [BSD Simplified License](https://github.com/thephoeron/cl-isaac/blob/master/LICENSE).
 
-Back to [//thephoeron.github.io](https://thephoeron.github.io)
+API documentation written by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton.
+
+Back to [//thephoeron.github.io/](https://thephoeron.github.io/)

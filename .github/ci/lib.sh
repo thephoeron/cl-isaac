@@ -7,6 +7,8 @@
 set -euo pipefail
 
 LISP_HOME="$HOME/lisp"
+# macOS has shasum instead.
+command -v sha256sum > /dev/null || sha256sum () { shasum -a 256 "$@"; }
 mkdir -p "$LISP_HOME"
 
 # fetch URL FILE
@@ -33,6 +35,13 @@ make_runner () {
   for word in "$@"; do
     if [ "$word" = FILE ]; then line+=' "$1"'; else line+=" $(printf '%q' "$word")"; fi
   done
+  if [ "$RUNNER_OS" = Windows ]; then
+    mkdir -p "$HOME/bin"
+    printf '#!/bin/sh\nexec%s\n' "$line" > "$HOME/bin/run-lisp"
+    cygpath -w "$HOME/bin" >> "$GITHUB_PATH"
+    echo "run-lisp:"; cat "$HOME/bin/run-lisp"
+    return
+  fi
   printf '#!/bin/sh\nexec%s\n' "$line" | sudo tee /usr/local/bin/run-lisp > /dev/null
   sudo chmod +x /usr/local/bin/run-lisp
   echo "run-lisp:"; cat /usr/local/bin/run-lisp

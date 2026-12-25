@@ -1,4 +1,4 @@
-;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: test/api-tests.lisp
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: tests/api-tests.lisp
 
 (in-package :cl-isaac/test)
 
@@ -17,18 +17,15 @@
       (expect-equal (first-word nil) (first-word nil))
       (expect-equal (first-word t) (first-word t)))))
 
-(deftest kernel-seed (:suite api :skip (and (windows-p) "Windows has no /dev/urandom or /dev/arandom.")
-                      :claim "INIT-KERNEL-SEED returns a context of the asked-for width")
+(deftest kernel-seed (:suite api :claim "INIT-KERNEL-SEED returns a context of the asked-for width")
   (expect (typep (init-kernel-seed) 'isaac-ctx))
   (expect (typep (init-kernel-seed :is64 t) 'isaac64-ctx)))
 
-(deftest kernel-seed-differs (:suite api :skip (and (windows-p) "Windows has no /dev/urandom or /dev/arandom.")
-                              :claim "Two kernel seeds give different streams")
+(deftest kernel-seed-differs (:suite api :claim "Two kernel seeds give different streams")
   (expect (/= (rand32 (init-kernel-seed)) (rand32 (init-kernel-seed))))
   (expect (/= (rand64 (init-kernel-seed :is64 t)) (rand64 (init-kernel-seed :is64 t)))))
 
-(deftest self-seed (:suite api :skip (and (windows-p) "Self seeds read the kernel seed, which Windows lacks.")
-                    :claim "INIT-SELF-SEED returns a context of the asked-for width")
+(deftest self-seed (:suite api :claim "INIT-SELF-SEED returns a context of the asked-for width")
   (expect (typep (init-self-seed :count 3) 'isaac-ctx))
   (expect (typep (init-self-seed :count 3 :is64 t) 'isaac64-ctx)))
 

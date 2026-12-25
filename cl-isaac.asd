@@ -27,6 +27,7 @@
   :components ((:file "packages")
                (:file "isaac-32")
                (:file "isaac-64")
+               (:file "entropy")
                (:file "cl-isaac"))
   :in-order-to ((asdf:test-op (asdf:test-op :cl-isaac/test))))
 
@@ -41,12 +42,13 @@
   :license "BSD Simplified"
   :depends-on (:cl-isaac :cl-falsify)
   :serial t
-  :components ((:module "test"
+  :components ((:module "tests"
                 :serial t
                 :components ((:file "package")
                              (:file "test-suite")
                              (:file "isaac32-tests")
                              (:file "isaac64-tests")
+                             (:file "entropy-tests")
                              (:file "api-tests")
                              (:file "known-answer-tests")
                              (:file "docs-tests")

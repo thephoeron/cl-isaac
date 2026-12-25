@@ -1,4 +1,4 @@
-;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: test/test-suite.lisp
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: tests/test-suite.lisp
 
 (in-package :cl-isaac/test)
 
@@ -14,6 +14,6 @@
 (defparameter +mask64+ #xFFFFFFFFFFFFFFFF)
 
 (defun windows-p ()
-  "True on Windows, where the kernel seeds have no device to read."
+  "True on Windows, whose random sources differ from other systems'."
   #+(or windows win32 mswindows) t
   #-(or windows win32 mswindows) nil)
