@@ -222,7 +222,8 @@ generate the first block, and set `randcnt` to 256 so that `rand64`
 starts on that block. Returns CTX.
 
 A context whose `randrsl` is all zeros becomes the one `init-null-seed`
-returns.
+returns. `init-kernel-seed` and `init-self-seed` go on to throw that first
+block away; see [Security](guide.md#security).
 
 ```lisp
 (let ((ctx (make-isaac64-ctx)))

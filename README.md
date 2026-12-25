@@ -60,7 +60,7 @@ The API is documented in full in [docs/](./docs/README.md), also online at https
 
 **Q)** How "random" can I expect these values to be?
 
-**A)** Very. From Bob Jenkins' website: "Cycles are guaranteed to be at least (expt 2 40) values long, and they are (expt 2 8295) values long on average. The results are uniformly distributed, unbiased, and unpredictable unless you know the seed. [...] Why not use RC4? RC4 is three times slower, more biased, has a shorter minimum and average cycle length, and is proprietary. No way is known to break either RC4 or ISAAC; both are immune to Gaussian elimination."
+**A)** Bob Jenkins' ISAAC page (<https://burtleburtle.net/bob/rand/isaac.html>) says that ISAAC has no cycles shorter than 2^40 values, that its expected cycle length is 2^8295 values, and that no efficient method is known for deducing its internal state from its results. No practical attack on ISAAC is known, but it has no proof of security and little published cryptanalysis. The [Security](./docs/guide.md#security) section of the guide covers the published attacks, what CL-ISAAC does about them, and post-quantum security.
 
 Note that there is a $1000 prize you can win from Jenkins if you find a flaw in ISAAC (but all flaws in CL-ISAAC are of course mine).
 

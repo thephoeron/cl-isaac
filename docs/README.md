@@ -21,7 +21,7 @@ are what they gave on SBCL 2.6.11.
 
 | Page | Covers |
 |---|---|
-| [Guide](guide.md) | Getting started, things to know (Windows, thread safety, security), FAQ |
+| [Guide](guide.md) | Getting started, things to know (Windows, thread safety), security and post-quantum security, FAQ |
 | [Seeding](seeding.md) | Making a seeded context: kernel, self, `cl:random` and null seeds; Jenkins' reference output |
 | [ISAAC-32](isaac-32.md) | The 32-bit context, drawing numbers with `rand32` and `rand-bits`, the `mix` and `scramble` operators |
 | [ISAAC-64](isaac-64.md) | The same for 64-bit words: `rand64`, `rand-bits-64`, `mix64` and `scramble64` |

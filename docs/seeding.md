@@ -32,7 +32,9 @@ They signal an error if the operating system's fails.
 **Syntax:** `(init-kernel-seed &key is64)` → context
 
 A new context seeded from the operating system: 256 words (1,024 bytes,
-or 2,048 for ISAAC-64), then passed to `scramble` or `scramble64`.
+or 2,048 for ISAAC-64), then passed to `scramble` or `scramble64`. The
+first block of output is then thrown away, unused; see
+[Security](guide.md#security).
 
 | System | Lisp | Source | If that is absent |
 |---|---|---|---|
@@ -79,7 +81,8 @@ each of the 256 seed words is a word drawn from a new context from
 through the 256 seed words in turn: it scrambles the context, which
 replaces the seed with a block of the context's output, and then adds a
 word from a new kernel-seeded context to one seed word, modulo the word
-size. The seed is then passed to `scramble` or `scramble64`.
+size. The seed is then passed to `scramble` or `scramble64`, and the
+first block of output is thrown away, unused.
 
 With the default COUNT of 1, every seed word already comes from the
 kernel; each further round costs 256 more kernel seeds and 256 more
