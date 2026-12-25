@@ -29,7 +29,7 @@ They signal an error if the operating system's fails.
 
 **Kind:** function.
 
-**Syntax:** `(init-kernel-seed &key is64)`
+**Syntax:** `(init-kernel-seed &key is64)` → context
 
 A new context seeded from the operating system: 256 words (1,024 bytes,
 or 2,048 for ISAAC-64), then passed to `scramble` or `scramble64`.
@@ -71,7 +71,7 @@ for one word:
 
 **Kind:** function.
 
-**Syntax:** `(init-self-seed &key (count 1) is64)`
+**Syntax:** `(init-self-seed &key (count 1) is64)` → context
 
 A new context whose seed is drawn from other contexts. In the first round,
 each of the 256 seed words is a word drawn from a new context from
@@ -83,7 +83,8 @@ size. The seed is then passed to `scramble` or `scramble64`.
 
 With the default COUNT of 1, every seed word already comes from the
 kernel; each further round costs 256 more kernel seeds and 256 more
-scrambles.
+scrambles. A COUNT above 3 is recommended as a balance of speed and
+cryptographic strength.
 
 **Signals:** what `init-kernel-seed` signals.
 
@@ -98,7 +99,7 @@ scrambles.
 
 **Kind:** function.
 
-**Syntax:** `(init-common-lisp-random-seed &key is64)`
+**Syntax:** `(init-common-lisp-random-seed &key is64)` → context
 
 A new context seeded with 256 words from `cl:random`, using the current
 `*random-state*`, then passed to `scramble` or `scramble64`.
@@ -124,7 +125,7 @@ The same random state gives the same context:
 
 **Kind:** function.
 
-**Syntax:** `(init-null-seed &key is64)`
+**Syntax:** `(init-null-seed &key is64)` → context
 
 A new context seeded with all zeros. It gives the same output every time,
 the output of Jenkins' reference code, so it is for tests and comparisons,
@@ -145,7 +146,7 @@ never for production.
 
 **Kind:** function.
 
-**Syntax:** `(jenkins-output filename)`
+**Syntax:** `(jenkins-output filename)` → NIL
 
 Write to FILENAME the two blocks of ISAAC-32 output that follow a null
 seed, 512 words in lower-case hexadecimal, eight words to a line. The file
@@ -153,7 +154,8 @@ is the same as Jenkins' `randvect.txt`
 (<https://burtleburtle.net/bob/rand/randvect.txt>). An existing file is
 replaced. Returns NIL.
 
-**Signals:** the file system's errors, of type `file-error`.
+**Signals:** the file system's errors, of type `file-error`, and the same for a
+wild pathname.
 
 ```lisp
 (let ((path (merge-pathnames "randvect.txt" (uiop:temporary-directory))))
@@ -161,20 +163,23 @@ replaced. Returns NIL.
   (prog1 (with-open-file (s path) (read-line s))
     (delete-file path)))
 => "f650e4c8e448e96d98db2fb4f5fad54f433f1afbedec154ad837048746ca4f9a"
+(jenkins-output "*.txt")
+;; signals FILE-ERROR
 ```
 
 ### jenkins-output-64
 
 **Kind:** function.
 
-**Syntax:** `(jenkins-output-64 filename)`
+**Syntax:** `(jenkins-output-64 filename)` → NIL
 
 Write to FILENAME the two blocks of ISAAC-64 output that follow a null
 seed, 512 words in lower-case hexadecimal, eight words to a line. The
 words are the ones Jenkins' `isaac64.c` prints, in the same order, but his
 program prints four to a line. An existing file is replaced. Returns NIL.
 
-**Signals:** the file system's errors, of type `file-error`.
+**Signals:** the file system's errors, of type `file-error`, and the same for a
+wild pathname.
 
 ```lisp
 (let ((path (merge-pathnames "isaac64.txt" (uiop:temporary-directory))))
@@ -182,4 +187,6 @@ program prints four to a line. An existing file is replaced. Returns NIL.
   (prog1 (subseq (with-open-file (s path) (read-line s)) 0 16)
     (delete-file path)))
 => "12a8f216af9418c2"
+(jenkins-output-64 "*.txt")
+;; signals FILE-ERROR
 ```

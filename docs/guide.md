@@ -51,7 +51,7 @@ rejection, or the low values come up more often:
   the same at every start.
 - **Contexts aren't thread-safe.** Drawing from one context changes it.
   Give each thread its own context, or hold a lock around every use of a
-  shared one.
+  shared one, for example with Bordeaux Threads' `bt2:with-lock-held`.
 - **Copy with `copy-isaac-ctx` or `copy-isaac64-ctx`.** They copy the
   state arrays too. `copy-structure` doesn't, so a context copied with it
   shares state with the original.
