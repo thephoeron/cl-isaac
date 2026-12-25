@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 - On Linux, the BSDs and macOS, LispWorks, SBCL and Clozure CL seed from `getentropy`, which needs no device file, and on Linux waits until the kernel's random number generator is ready. They read `/dev/urandom` only where `getentropy` is absent. Other Lisps still read `/dev/urandom`.
 - `/dev/arandom` is no longer tried.
+- The test suite is in `tests/` instead of `test/`. Its system is still `cl-isaac/test`.
 
 ### Security
 

@@ -1,10 +1,10 @@
-;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: test/known-answer-tests.lisp
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: tests/known-answer-tests.lisp
 
 (in-package :cl-isaac/test)
 
 ;;; Known answers from Bob Jenkins' reference code (public domain).
 ;;;
-;;; test/data/randvect.txt is https://burtleburtle.net/bob/rand/randvect.txt,
+;;; tests/data/randvect.txt is https://burtleburtle.net/bob/rand/randvect.txt,
 ;;; fetched 2026-12-12: the output of rand.c's main(), which seeds with all
 ;;; zeros, calls randinit(TRUE) and prints the next two blocks, 512 words.
 ;;; Compiled from https://burtleburtle.net/bob/c/rand.c, rand.c prints
@@ -13,7 +13,7 @@
 (defsuite known-answers :parent all :documentation "Output checked against Jenkins' reference.")
 
 (defun data-file (name)
-  (asdf:system-relative-pathname :cl-isaac (format nil "test/data/~a" name)))
+  (asdf:system-relative-pathname :cl-isaac (format nil "tests/data/~a" name)))
 
 (defun read-hex-words (path width)
   "The hex words of WIDTH digits in the file at PATH, in order."
@@ -43,7 +43,7 @@
                           (reverse (subseq expected 256)))
                   (loop repeat 512 collect (rand32 ctx)))))
 
-;;; test/data/isaac64-vect.txt is the output of main() in
+;;; tests/data/isaac64-vect.txt is the output of main() in
 ;;; https://burtleburtle.net/bob/c/isaac64.c, fetched 2026-12-12 and compiled
 ;;; with gcc on x86-64 Linux: the same all-zero seed and randinit(TRUE), then
 ;;; two blocks of 256 64-bit words, four to a line.

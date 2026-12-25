@@ -1,4 +1,4 @@
-;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: test/entropy-tests.lisp
+;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC/TEST; Base: 10 -*- file: tests/entropy-tests.lisp
 
 ;;;; Tests of the operating system's random sources in entropy.lisp.
 ;;;; Author: Claude (Anthropic).  Maintainer: "the Phoeron" Colin J.E. Lupton.

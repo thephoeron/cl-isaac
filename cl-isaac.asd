@@ -42,7 +42,7 @@
   :license "BSD Simplified"
   :depends-on (:cl-isaac :cl-falsify)
   :serial t
-  :components ((:module "test"
+  :components ((:module "tests"
                 :serial t
                 :components ((:file "package")
                              (:file "test-suite")
