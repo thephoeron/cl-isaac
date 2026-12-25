@@ -49,6 +49,7 @@
                              (:file "isaac32-tests")
                              (:file "isaac64-tests")
                              (:file "entropy-tests")
+                             (:file "weak-state-tests")
                              (:file "api-tests")
                              (:file "known-answer-tests")
                              (:file "docs-tests")
