@@ -40,7 +40,7 @@ Conventions used on every page:
 
 CL-ISAAC Algorithm Logo converted to PNG from the original GIF logo for the ISAAC algorithm on [Bob Jenkins' ISAAC-32 and ISAAC-64](http://burtleburtle.net/bob/rand/isaac.html) page.
 
-Copyright &copy; 2008 Doug Hoyte, HCSW; &copy; 2023&ndash;2026 "the Phoeron" Colin J.E. Lupton. Released under the [BSD Simplified License](https://github.com/thephoeron/cl-isaac/blob/master/LICENSE).
+Copyright &copy; 2008 Doug Hoyte, HCSW; &copy; 2013&ndash;2026 "the Phoeron" Colin J.E. Lupton. Released under the [BSD Simplified License](https://github.com/thephoeron/cl-isaac/blob/master/LICENSE).
 
 API documentation written by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton.
 

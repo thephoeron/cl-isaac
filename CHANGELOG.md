@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 - The guide credited Aumasson with a distinguishing attack. It was Paul and Preneel's, and Aumasson showed it was made against an incorrect version of ISAAC.
 - The README's FAQ quoted an old claim from Jenkins' site that no way is known to break RC4. RC4 has since been broken, and RFC 7465 prohibits it in TLS.
+- The copyright lines for "the Phoeron" Colin J.E. Lupton began in 2014, and the docs footer in 2023; his work on CL-ISAAC began in 2013.
 
 ## [2.1.0] - 2026-12-24
 
