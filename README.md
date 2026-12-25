@@ -122,6 +122,7 @@ This library supports and is tested on the following platforms and Lisp implemen
 
 ### Windows
 
+- [LispWorks][] 8.1.2 (64-bit), on Windows 11
 - [SBCL][] 2.3.2
 
 ### Linux
@@ -146,6 +147,8 @@ GitHub Actions runs the test suite on seven implementations on Linux (Ubuntu 24.
 | [CLASP CL][] | Linux | 3.0.1-432-g90f0ff882 (the Clasp developers' nightly Ubuntu 24.04 package; its releases have no binaries) | passes: 37 tests, 7 skipped |
 | [CLISP][] | Linux | 2.49.93+ (Ubuntu's package; CLISP's last release, 2.49, is from 2010) | passes: 37 tests, 7 skipped |
 | CMUCL | Linux | 21f (common-lisp.net 32-bit x86 binary release) | passes: 37 tests, 7 skipped |
+
+LispWorks isn't in CI, so its suite is run by hand: 2.1.0 passes on LispWorks 8.1.2 (64-bit) on Windows 11, with 41 tests passed and 3 skipped.
 
 ## SUPPORTING THIS PROJECT
 
