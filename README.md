@@ -119,9 +119,17 @@ If you find any bugs or would like to see CL-ISAAC work on your platform, please
 
 To contribute to CL-ISAAC, please fork and create a pull request.
 
+## AUTHORS
+
+- Doug Hoyte, HCSW: the original library, 2008, under his own copyright notice
+- [@thephoeron][] ("the Phoeron" Colin J.E. Lupton, maintainer)
+- [@yitzchak](https://github.com/yitzchak) (Tarn W. Burton)
+- [@svetlyak40wt](https://github.com/svetlyak40wt) (Alexander Artemenko)
+- Claude (Anthropic): the 2.0.x fixes and ISAAC-64 reference match, the cl-falsify test suite, CI, the API documentation, Windows seeding and the operating system's random sources in 2.1.0, and skipping the first block in 2.1.1, orchestrated by [@thephoeron][]
+
 ## LICENSE
 
-This library is released under a BSD-like license.  Please see LICENSE file for more information.
+This library is released under a BSD-like license, copyright 2008 Doug Hoyte, HCSW, and 2013&ndash;2026 the CL-ISAAC Authors.  Please see LICENSE file for more information.
 
 [Parachute]: https://shinmera.github.io/parachute
 [GitHubCopilotX]: https://github.com/features/preview/copilot-x
