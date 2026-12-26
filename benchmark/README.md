@@ -1,59 +1,46 @@
 # Benchmark
 
-These scripts measure how fast CL-ISAAC generates words, and how fast Bob
-Jenkins' C reference code does on the same machine. Each takes the best of
-three runs, and each run makes 400,000 blocks of 256 words. To change the
-number of blocks, set the environment variable `BLOCKS`.
-
-- [`benchmark.lisp`](benchmark.lisp) times CL-ISAAC's block generators,
-  `rand32` and `rand64`. It loads CL-ISAAC from this repository through ASDF.
-- [`rand-bench.c`](rand-bench.c) times Jenkins' ISAAC-32 code, `rand.c`.
-- [`isaac64-bench.c`](isaac64-bench.c) times Jenkins' ISAAC-64 code,
-  `isaac64.c`.
-
-The C programs print a check value only so that the compiler can't skip the
-work.
-
-## Running it
-
-From the repository's root directory, with SBCL for example:
+[`benchmark.lisp`](benchmark.lisp) measures how fast CL-ISAAC generates
+words: whole blocks from its ISAAC-32 and ISAAC-64 generators, and single
+words from `rand32` and `rand64`. It takes the best of three runs, and each
+run makes 400,000 blocks of 256 words; to change the number of blocks, set
+the environment variable `BLOCKS`. It loads CL-ISAAC from this repository
+through ASDF. Run it from the repository's root directory, with SBCL for
+example:
 
 ```sh
 sbcl --non-interactive --load benchmark/benchmark.lisp
 ```
 
-Jenkins' code isn't in this repository. It is in the public domain and
-available from his site, <https://burtleburtle.net/bob/rand/isaacafa.html>.
-Download these five files from it, unchanged, into `benchmark/c/`, which Git
-ignores:
+## Comparing with Jenkins' C code
 
-| File | Used by |
-|---|---|
-| [`standard.h`](https://burtleburtle.net/bob/c/standard.h) | both |
-| [`rand.h`](https://burtleburtle.net/bob/c/rand.h) | `rand-bench.c` |
-| [`rand.c`](https://burtleburtle.net/bob/c/rand.c) | `rand-bench.c` |
-| [`isaac64.h`](https://burtleburtle.net/bob/c/isaac64.h) | `isaac64-bench.c` |
-| [`isaac64.c`](https://burtleburtle.net/bob/c/isaac64.c) | `isaac64-bench.c` |
+The figures for Bob Jenkins' C reference code below were measured the same
+way. His code is in the public domain and available from his site,
+<https://burtleburtle.net/bob/rand/isaacafa.html>. To measure it yourself,
+download these files from his site:
+[`standard.h`](https://burtleburtle.net/bob/c/standard.h),
+[`rand.h`](https://burtleburtle.net/bob/c/rand.h) and
+[`rand.c`](https://burtleburtle.net/bob/c/rand.c) for ISAAC-32, and
+[`isaac64.h`](https://burtleburtle.net/bob/c/isaac64.h) and
+[`isaac64.c`](https://burtleburtle.net/bob/c/isaac64.c) for ISAAC-64. His
+site may send them gzip-compressed.
 
-Then build and run the two programs from `benchmark/`. The site may send the
-files gzip-compressed, which is why `curl` needs `--compressed`.
-`isaac64.c` has its own `main`, so it is compiled separately with `main`
-renamed, and `-fcommon` lets both programs share the arrays that
-`isaac64.h` defines. GCC warns about Jenkins' pre-ANSI C; the warnings are
-expected.
+His files have no timing loop of their own, so write a short C program that
+does what `benchmark.lisp` does. For ISAAC-32, zero a `randctx`, call
+`randinit` on it with a true flag, then call `isaac` on it 400,000 times,
+timing those calls; repeat the timed part three times and keep the fastest.
+Each call makes 256 words, so the speed in millions of words a second is
+400,000 × 256 divided by the fastest time in seconds, divided by a million.
+For ISAAC-64, do the same with `randinit` and `isaac64`, which take no
+context and use global arrays instead. Read a word of the results after
+timing, so that the compiler can't skip the work.
 
-```sh
-cd benchmark
-mkdir -p c
-for f in standard.h rand.h rand.c isaac64.h isaac64.c; do
-  curl -fsS --compressed -o c/$f https://burtleburtle.net/bob/c/$f
-done
-gcc -O3 -Ic -o rand-bench rand-bench.c c/rand.c
-gcc -O3 -fcommon -Ic -Dmain=isaac64_known_answers -c -o isaac64.o c/isaac64.c
-gcc -O3 -fcommon -Ic -o isaac64-bench isaac64-bench.c isaac64.o
-./rand-bench
-./isaac64-bench
-```
+Compile your program together with his `.c` file, unchanged, using
+`gcc -O3`. `isaac64.c` has a `main` of its own, which prints two blocks of
+known answers, so compile it separately with `main` renamed (for example
+`-Dmain=isaac64_known_answers`). Its header defines the arrays it shares
+with your program, so recent GCC needs `-fcommon` for both files. GCC warns
+about his pre-ANSI C; the warnings are expected.
 
 The files used for the results below, downloaded on 2026-12-26, had these
 SHA-256 sums:
@@ -65,9 +52,6 @@ a4f988cd98b50c233f8512e2d5ee00d82280237dc7813f563c46662c38318bf4  rand.c
 753b8b8db92b0a115f49d04e46f3926449b8015129fe8a3be012b1628d7344cf  isaac64.h
 16fa7c1c56ce3412dcb9f9aed8eb0160c550282723f5d0558dbb6e34eceb325f  isaac64.c
 ```
-
-The C programs use `clock_gettime`, so they need a POSIX system; they have
-only been run on Linux.
 
 ## Results
 

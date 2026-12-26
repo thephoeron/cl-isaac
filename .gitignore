@@ -28,8 +28,3 @@ reference/*.*
 # Clasp
 *.faso
 *.fasp
-# Jenkins' C files and the benchmark programs built from them
-benchmark/c/
-benchmark/rand-bench
-benchmark/isaac64-bench
-benchmark/*.o
