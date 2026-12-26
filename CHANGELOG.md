@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 - The generators, `rand32`, `rand64` and the seeding scrambles have type declarations. On SBCL 2.6.11 on x86-64 Linux, ISAAC-32 is about 40% faster and ISAAC-64 about 60% faster; on Clozure CL 1.14, ISAAC-32 is about 2.4 times as fast. Output is unchanged.
 - Every exported function and macro in `isaac-32.lisp` and `isaac-64.lisp` has a docstring.
 - The README no longer lists platforms last tested on 1.0.x or makes speed claims that no longer hold; the guide's FAQ gives measured speeds instead. Jenkins' $1000 prize is described as what it was: for a challenge he set in 1998.
-- `benchmark/benchmark.lisp` measures how fast CL-ISAAC generates words, so the speeds in the guide's FAQ can be checked.
+- A benchmark, in `benchmark/`, measures how fast CL-ISAAC generates words, and how fast Jenkins' C reference code does on the same machine, so the speeds in the guide's FAQ can be reproduced. His code isn't included: its README links to his files and says how to build them.
 - `.gitignore` covers compiled files from LispWorks, ECL, CLISP, ABCL and Clasp.
 
 ### Removed

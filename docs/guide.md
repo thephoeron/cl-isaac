@@ -122,11 +122,12 @@ through a cryptographic hash.
 **A2)** CL-ISAAC is written in portable ANSI Common Lisp, apart from
 asking the operating system for its seed, and its speed depends on the
 Lisp. On SBCL 2.6.11 on x86-64 Linux, version 2.1.2 generates about 290
-million ISAAC-32 words a second and about 430 million ISAAC-64 words.
-Where 64-bit words don't fit in a fixnum, as in Clozure CL, ISAAC-64 makes
-bignums and is far slower than ISAAC-32. To measure it on your own Lisp,
-run [`benchmark/benchmark.lisp`](https://github.com/thephoeron/cl-isaac/blob/master/benchmark/benchmark.lisp)
-from the repository's root directory.
+million ISAAC-32 words a second, about seven tenths as many as Jenkins'
+`rand.c` compiled with `gcc -O3`, and about 430 million ISAAC-64 words,
+about as many as his `isaac64.c`. Where 64-bit words don't fit in a fixnum,
+as in Clozure CL, ISAAC-64 makes bignums and is far slower than ISAAC-32.
+The [benchmark](https://github.com/thephoeron/cl-isaac/tree/master/benchmark)
+gives the full results and how to reproduce them, on your own machine too.
 
 **Q)** How "random" can I expect these values to be?
 
