@@ -21,7 +21,7 @@ are what they gave on SBCL 2.6.11.
 
 | Page | Covers |
 |---|---|
-| [Guide](guide.md) | Getting started, things to know (Windows, thread safety, security), FAQ |
+| [Guide](guide.md) | Getting started, things to know (Windows, thread safety), security and post-quantum security, FAQ |
 | [Seeding](seeding.md) | Making a seeded context: kernel, self, `cl:random` and null seeds; Jenkins' reference output |
 | [ISAAC-32](isaac-32.md) | The 32-bit context, drawing numbers with `rand32` and `rand-bits`, the `mix` and `scramble` operators |
 | [ISAAC-64](isaac-64.md) | The same for 64-bit words: `rand64`, `rand-bits-64`, `mix64` and `scramble64` |
@@ -40,7 +40,7 @@ Conventions used on every page:
 
 CL-ISAAC Algorithm Logo converted to PNG from the original GIF logo for the ISAAC algorithm on [Bob Jenkins' ISAAC-32 and ISAAC-64](http://burtleburtle.net/bob/rand/isaac.html) page.
 
-Copyright &copy; 2008 Doug Hoyte, HCSW; &copy; 2023&ndash;2026 "the Phoeron" Colin J.E. Lupton. Released under the [BSD Simplified License](https://github.com/thephoeron/cl-isaac/blob/master/LICENSE).
+Copyright &copy; 2008 Doug Hoyte, HCSW; &copy; 2013&ndash;2026, the [CL-ISAAC Authors](https://github.com/thephoeron/cl-isaac#authors). Released under the [BSD Simplified License](https://github.com/thephoeron/cl-isaac/blob/master/LICENSE).
 
 API documentation written by Claude (Anthropic), orchestrated by "the Phoeron" Colin J.E. Lupton.
 

@@ -131,7 +131,9 @@ random functions to find, then delete the file."
   (call-with-planted-device
    (lambda ()
      (flet ((zero-seed-p ()
-              (= (rand32 (init-null-seed)) (rand32 (init-kernel-seed)))))
+              ;; The kernel seed skips its first block; see weak-state-tests.lisp.
+              (= (rand32 (cl-isaac::%discard-first-block (init-null-seed)))
+                 (rand32 (init-kernel-seed)))))
        (cond ((not (windows-p))
               ;; The control: the file would decide the seed if it were read.
               (expect (zero-seed-p)))

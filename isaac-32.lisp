@@ -1,7 +1,7 @@
 ;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC; Base: 10 -*- file: isaac-32.lisp
 
 ;; Copyright (c) 2008 Doug Hoyte, HCSW
-;; Copyright (c) 2014--2022, "the Phoeron" Colin J.E. Lupton
+;; Copyright (c) 2014--2026, the CL-ISAAC Authors
 ;; BSD license: you can do anything you want with it (but no warranty).
 
 (in-package #:cl-isaac)

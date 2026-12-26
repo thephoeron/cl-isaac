@@ -55,14 +55,59 @@ rejection, or the low values come up more often:
 - **Copy with `copy-isaac-ctx` or `copy-isaac64-ctx`.** They copy the
   state arrays too. `copy-structure` doesn't, so a context copied with it
   shares state with the original.
-- **ISAAC's security.** ISAAC has had less study than standard
-  cryptographic generators. In 2006 Jean-Philippe Aumasson described sets
-  of weak states and a distinguishing attack; Jenkins' ISAAC page
-  (<https://burtleburtle.net/bob/rand/isaac.html>) answers that the weak
-  states exist but the overall bias does not. Where security matters, also
-  consider a generator from a maintained cryptography library.
+- **ISAAC's security.** No practical attack on ISAAC is known, but it has
+  no proof of security and little published cryptanalysis. See
+  [Security](#security).
 - **Version 2.0.0 changed ISAAC-64's output** to match Jenkins' reference.
   A saved 64-bit seed from an earlier version gives different numbers now.
+
+## Security
+
+ISAAC was published in 1996 with no proof of security, and it has had far
+less cryptanalysis than standard generators. No practical attack on it is
+known. Where security matters, also consider a generator from a maintained
+cryptography library.
+
+- **Weak states.** Jean-Philippe Aumasson
+  ([IACR ePrint 2006/438](https://eprint.iacr.org/2006/438)) found sets of
+  internal states in which the first word of the state array repeats
+  elsewhere in it. From such a state, the first block of output after
+  seeding, 256 words, is biased, and when all 256 words of the state are
+  equal, the whole state can be recovered from that block. Over all states
+  the biases cancel out, so they don't tell ISAAC's output apart from
+  random numbers, and Jenkins' ISAAC page
+  (<https://burtleburtle.net/bob/rand/isaac.html>) adds that the output
+  alone doesn't show whether the generator is in a weak state. The
+  analysis covers only ISAAC-32, and only the first block, made while the
+  registers `a` and `b` are still 0.
+- **What CL-ISAAC does about them.** Since 2.1.1, `init-kernel-seed` and
+  `init-self-seed` throw away that first block, so it is never handed out.
+  `init-null-seed`, `init-common-lisp-random-seed` and `scramble` keep it,
+  so that their output still matches Jenkins' reference code. To do the
+  same with a context you seed yourself, call `generate-next-isaac-block`
+  (or `generate-next-isaac64-block`) once after `scramble`, before drawing
+  from it.
+- **Other attacks.** Marina Pudovkina (2001) published a state-recovery
+  attack that needs about 2^4121 operations. Souradyuti Paul and Bart
+  Preneel (Asiacrypt 2006) published a distinguishing attack, but
+  Aumasson showed that it was made against an incorrect version of ISAAC.
+- **ISAAC+.** Aumasson's paper proposes a modified algorithm, ISAAC+, and
+  says itself that it offers little more security. CL-ISAAC doesn't
+  implement it, since its output would no longer match Jenkins'.
+
+### Post-quantum security
+
+No quantum cryptanalysis of ISAAC has been published, as far as we know.
+Generic quantum search, with Grover's algorithm, halves the effective
+length of the seed: from 8,192 bits for an ISAAC-32 kernel seed, and
+16,384 for ISAAC-64, to about 4,096 and 8,192, still far out of reach.
+Structural quantum attacks, such as those built on Simon's algorithm, need
+to query a keyed function in superposition, which a generator with a
+secret seed and classical output doesn't offer.
+
+But ISAAC has no proof of security and little published cryptanalysis,
+classical or quantum, so it can't be called post-quantum secure: only not
+known to be broken, by either.
 
 ## FAQ
 
@@ -85,4 +130,5 @@ it roughly as fast as CMUCL 19d's Mersenne Twister on x86.
 (<https://burtleburtle.net/bob/rand/isaac.html>) says that ISAAC has no
 cycles shorter than 2^40 values, that its expected cycle length is 2^8295
 values, and that no efficient method is known for deducing its internal
-state from its results. Flaws in CL-ISAAC itself are the library's own.
+state from its results. For the published attacks, see
+[Security](#security). Flaws in CL-ISAAC itself are the library's own.

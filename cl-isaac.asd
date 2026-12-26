@@ -2,7 +2,7 @@
 ;;;; file: cl-isaac.asd
 
 ;; Copyright (c) 2008 Doug Hoyte, HCSW
-;; Copyright (c) 2014--2023, "the Phoeron" Colin J.E. Lupton
+;; Copyright (c) 2013--2026, the CL-ISAAC Authors
 ;; BSD license: you can do anything you want with it (but no warranty).
 
 (in-package :cl-user)
@@ -49,6 +49,7 @@
                              (:file "isaac32-tests")
                              (:file "isaac64-tests")
                              (:file "entropy-tests")
+                             (:file "weak-state-tests")
                              (:file "api-tests")
                              (:file "known-answer-tests")
                              (:file "docs-tests")

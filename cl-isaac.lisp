@@ -1,12 +1,29 @@
 ;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC; Base: 10 -*- file: cl-isaac.lisp
 
 ;; Copyright (c) 2008 Doug Hoyte, HCSW
-;; Copyright (c) 2014--2022, "the Phoeron" Colin J.E. Lupton
+;; Copyright (c) 2013--2026, the CL-ISAAC Authors
 ;; BSD license: you can do anything you want with it (but no warranty).
 
 (in-package #:cl-isaac)
 
 ;; Update Seed and Output functions to handle both 32 and 64 bit ISAAC algorithms
+
+;;; Aumasson (2006, IACR ePrint 2006/438) found sets of weak states in which
+;;; the first block of output after seeding is biased, and in one of them
+;;; the state can be recovered from that block.  His analysis covers only
+;;; that first block, made while the registers A and B are still 0, so the
+;;; seeds meant for security throw it away.  The reference seeds keep it,
+;;; since they must match Jenkins' output.
+
+(defun %discard-first-block (ctx)
+  "Replace the first block of output of the newly seeded context CTX with the
+next one, so that the first block is never handed out, and return CTX."
+  (etypecase ctx
+    (isaac-ctx (generate-next-isaac-block ctx)
+               (setf (isaac-ctx-randcnt ctx) 256))
+    (isaac64-ctx (generate-next-isaac64-block ctx)
+                 (setf (isaac64-ctx-randcnt ctx) 256)))
+  ctx)
 
 (defun init-kernel-seed (&key (is64 nil))
   "Return a context seeded by the operating system, or signal an error.  If :is64 t, use ISAAC-64 context.
@@ -14,16 +31,17 @@
 The seed comes from ProcessPrng or BCryptGenRandom on Windows, and from
 getentropy or /dev/urandom elsewhere.  Signals an error if the source fails, or
 if there is none that this Lisp can use, and so does INIT-SELF-SEED, which
-calls it."
+calls it.  The first block of output after seeding is thrown away; see
+%DISCARD-FIRST-BLOCK."
   (let ((ctx (if is64
                  (handler-case (make-isaac64-ctx) (error () nil))
                  (make-isaac-ctx))))
     (cond ((and is64 ctx)
            (%randomize-words (isaac64-ctx-randrsl ctx) 8)
-           (scramble64 ctx))
+           (%discard-first-block (scramble64 ctx)))
           (t
            (%randomize-words (isaac-ctx-randrsl ctx) 4)
-           (scramble ctx)))))
+           (%discard-first-block (scramble ctx))))))
 
 (defun init-common-lisp-random-seed (&key (is64 nil))
   "Initialize random seed from CL:RANDOM.  If :is64 t, use ISAAC-64 context.
@@ -49,7 +67,7 @@ Use INIT-KERNEL-SEED or INIT-SELF-SEED where unpredictability matters."
           (scramble ctx)))))
 
 (defun init-self-seed (&key (count 1) (is64 nil))
-  "Initialize cryptographically strong self-seed starting with a kernel-seed as first round, and then performing a scramble on the bits and modular addition between the resulting values and a new kernel-seed on each additional count. :count n (default: 1), a real number, instructs the self-seed to repeat n times. If :is64 t, use ISAAC-64 context."
+  "Initialize cryptographically strong self-seed starting with a kernel-seed as first round, and then performing a scramble on the bits and modular addition between the resulting values and a new kernel-seed on each additional count. :count n (default: 1), a real number, instructs the self-seed to repeat n times. If :is64 t, use ISAAC-64 context.  The first block of output after the final scramble is thrown away; see %DISCARD-FIRST-BLOCK."
   (let ((ctx (if is64
                  (handler-case (make-isaac64-ctx) (error () nil))
                  (make-isaac-ctx))))
@@ -67,7 +85,7 @@ Use INIT-KERNEL-SEED or INIT-SELF-SEED where unpredictability matters."
                    do (loop for j from 0 below 256
                             do (setf (aref (isaac64-ctx-randrsl ctx) j)
                                      (rand-bits-64 (init-kernel-seed :is64 t) 64))))
-           (scramble64 ctx))
+           (%discard-first-block (scramble64 ctx)))
           (ctx
            (loop for i from 0 below count
                  when (> i 0)
@@ -82,7 +100,7 @@ Use INIT-KERNEL-SEED or INIT-SELF-SEED where unpredictability matters."
                    do (loop for j from 0 below 256
                             do (setf (aref (isaac-ctx-randrsl ctx) j)
                                      (rand-bits (init-kernel-seed) 32))))
-           (scramble ctx))
+           (%discard-first-block (scramble ctx)))
           (t nil))))
 
 (defun init-null-seed (&key (is64 nil))

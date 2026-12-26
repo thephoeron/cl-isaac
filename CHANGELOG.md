@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-25
+
+### Security
+
+- `init-kernel-seed` and `init-self-seed` throw away the first block of output after seeding. Aumasson (2006, IACR ePrint 2006/438) found sets of weak states in which that block is biased, and in one of which the state can be recovered from it; his analysis covers only that block. Their output differs from 2.1.0's, which was never reproducible. `init-null-seed`, `init-common-lisp-random-seed` and `scramble` are unchanged, so they still match Jenkins' reference output.
+
+### Added
+
+- A security section in the guide: the published attacks on ISAAC, what CL-ISAAC does about them, and what can and can't be said about post-quantum security.
+- Tests that the secure seeds skip their first block.
+
+### Fixed
+
+- The guide credited Aumasson with a distinguishing attack. It was Paul and Preneel's, and Aumasson showed it was made against an incorrect version of ISAAC.
+- The README's FAQ quoted an old claim from Jenkins' site that no way is known to break RC4. RC4 has since been broken, and RFC 7465 prohibits it in TLS.
+- The copyright notices didn't match the commit history: they began in 2014, or 2023 in the docs, and ended in 2022 or 2023, and they named only "the Phoeron" Colin J.E. Lupton and Doug Hoyte. Each notice now gives the years its file has commits, held by the CL-ISAAC Authors, who are listed in the README. Doug Hoyte's 2008 notice is unchanged.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added

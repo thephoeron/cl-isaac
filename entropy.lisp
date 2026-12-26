@@ -1,6 +1,7 @@
 ;;;; -*- Mode: LISP; Syntax: COMMON-LISP; Package: CL-ISAAC; Base: 10 -*- file: entropy.lisp
 
 ;;;; Random octets from the operating system, for INIT-KERNEL-SEED.
+;;;; Copyright (c) 2026, the CL-ISAAC Authors
 ;;;; Author: Claude (Anthropic).  Maintainer: "the Phoeron" Colin J.E. Lupton.
 ;;;; BSD license: you can do anything you want with it (but no warranty).
 
