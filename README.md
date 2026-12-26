@@ -63,7 +63,7 @@ GitHub Actions runs the test suite on seven implementations on Linux (Ubuntu 24.
 | [CLISP][] | Linux | 2.49.93+ (Ubuntu's package; CLISP's last release, 2.49, is from 2010) | passes: 42 tests, 7 skipped |
 | CMUCL | Linux | 21f (common-lisp.net 32-bit x86 binary release) | passes: 42 tests, 7 skipped |
 
-LispWorks isn't in CI, so its suite is run by hand: 2.1.1 passes on LispWorks 8.1.2 (64-bit) on Windows 11, with 43 tests passed and 5 skipped.
+LispWorks isn't in CI, so its suite is run by hand: 2.1.2 passes on LispWorks 8.1.2 (64-bit) on Windows 11, with 44 tests passed and 5 skipped.
 
 Other implementations, such as [Allegro CL][], aren't tested. On Linux, the BSDs and macOS they seed from `/dev/urandom`; on Windows, `init-kernel-seed` and `init-self-seed` signal an error there.
 
