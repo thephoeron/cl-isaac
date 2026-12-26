@@ -18,3 +18,13 @@
 reference/*.*
 .DS_Store
 .vscode
+# LispWorks (every platform) and Allegro CL
+*.*fasl
+# ECL and CLISP
+*.fas
+*.lib
+# ABCL
+*.abcl
+# Clasp
+*.faso
+*.fasp

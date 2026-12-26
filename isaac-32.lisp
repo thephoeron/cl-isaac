@@ -25,49 +25,70 @@ their RANDRSL and RANDMEM arrays and disturb each other's output."
           (isaac-ctx-randmem new) (copy-seq (isaac-ctx-randmem ctx)))
     new))
 
+(deftype %word32 ()
+  "A 32-bit ISAAC-32 word."
+  '(unsigned-byte 32))
+
+(deftype %block32 ()
+  "A block of 256 ISAAC-32 words, as in RANDRSL and RANDMEM."
+  '(simple-array (unsigned-byte 32) (256)))
+
 (defun generate-next-isaac-block (ctx)
-  ;(declare (optimize (speed 3) (safety 0)))
-  ;; c and b are 32-bit registers that wrap, as in Jenkins' rand.c (++cc; bb += cc).
-  (setf (isaac-ctx-c ctx) (logand #xFFFFFFFF (1+ (isaac-ctx-c ctx))))
-  (setf (isaac-ctx-b ctx) (logand #xFFFFFFFF (+ (isaac-ctx-b ctx) (isaac-ctx-c ctx))))
-  (loop for i from 0 below 256 do
-    (setf (isaac-ctx-a ctx)
-          (logxor (isaac-ctx-a ctx)
-                  (the (unsigned-byte 32)
-                    (logand #xFFFFFFFF
-                            (ash (isaac-ctx-a ctx)
-                                 (ecase (logand i 3)
-                                   ((0) 13)
-                                   ((1) -6)
-                                   ((2) 2)
-                                   ((3) -16)))))))
-    (setf (isaac-ctx-a ctx)
-          (logand #xFFFFFFFF
-                  (+ (isaac-ctx-a ctx)
-                     (aref (isaac-ctx-randmem ctx) (logand (+ i 128) #xFF)))))
-    (let* ((x (aref (isaac-ctx-randmem ctx) i))
-           (y (logand #xFFFFFFFF
-                      (+ (aref (isaac-ctx-randmem ctx) (logand (ash x -2) #xFF))
-                         (isaac-ctx-a ctx)
-                         (isaac-ctx-b ctx)))))
-      (setf (aref (isaac-ctx-randmem ctx) i) y)
-      (setf (isaac-ctx-b ctx)
-            (logand #xFFFFFFFF
-                    (+ (aref (isaac-ctx-randmem ctx) (logand (ash y -10) #xFF)) x)))
-      (setf (aref (isaac-ctx-randrsl ctx) i) (isaac-ctx-b ctx)))))
+  "Fill the RANDRSL of the ISAAC-32 context CTX with its next block of 256
+words, as Jenkins' isaac() in rand.c does, and return NIL.  RANDCNT is not
+changed."
+  (declare (type isaac-ctx ctx)
+           (optimize (speed 3)))
+  (let* ((mem (isaac-ctx-randmem ctx))
+         (rsl (isaac-ctx-randrsl ctx))
+         (a (isaac-ctx-a ctx))
+         ;; C and B are 32-bit registers that wrap, as in rand.c (++cc; bb += cc).
+         (c (logand #xFFFFFFFF (1+ (isaac-ctx-c ctx))))
+         (b (logand #xFFFFFFFF (+ (isaac-ctx-b ctx) c))))
+    (declare (type %block32 mem rsl)
+             (type %word32 a b c))
+    ;; One step of rand.c's rngstep, for the word at index I.
+    (macrolet ((isaac-step (i shift)
+                 `(let ((x (aref mem ,i)))
+                    (declare (type %word32 x))
+                    (setf a (logand #xFFFFFFFF
+                                    (+ (logxor a (logand #xFFFFFFFF (ash a ,shift)))
+                                       (aref mem (logand (+ ,i 128) #xFF)))))
+                    (let ((y (logand #xFFFFFFFF
+                                     (+ (aref mem (logand (ash x -2) #xFF)) a b))))
+                      (declare (type %word32 y))
+                      (setf (aref mem ,i) y
+                            b (logand #xFFFFFFFF
+                                      (+ (aref mem (logand (ash y -10) #xFF)) x))
+                            (aref rsl ,i) b)))))
+      (loop for i of-type (integer 0 256) from 0 below 256 by 4
+            do (isaac-step (logand i #xFF) 13)
+               (isaac-step (logand (+ i 1) #xFF) -6)
+               (isaac-step (logand (+ i 2) #xFF) 2)
+               (isaac-step (logand (+ i 3) #xFF) -16)))
+    (setf (isaac-ctx-a ctx) a
+          (isaac-ctx-b ctx) b
+          (isaac-ctx-c ctx) c)
+    nil))
 
 (defun rand32 (ctx)
-  ;;(declare (optimize (speed 3) (safety 0)))
-  (cond
-    ((zerop (isaac-ctx-randcnt ctx))
-     (generate-next-isaac-block ctx)
-     (setf (isaac-ctx-randcnt ctx) 255)
-     (aref (isaac-ctx-randrsl ctx) 255))
-    (t
-     (aref (isaac-ctx-randrsl ctx)
-           (decf (isaac-ctx-randcnt ctx))))))
+  "Return the next 32-bit word from the ISAAC-32 context CTX.  Words come
+from RANDRSL from the top down, and a new block is generated when it runs
+out."
+  (declare (type isaac-ctx ctx)
+           (optimize (speed 3)))
+  (let ((count (isaac-ctx-randcnt ctx)))
+    (cond ((zerop count)
+           (generate-next-isaac-block ctx)
+           (setf (isaac-ctx-randcnt ctx) 255)
+           (aref (isaac-ctx-randrsl ctx) 255))
+          (t
+           (setf (isaac-ctx-randcnt ctx) (1- count))
+           (aref (isaac-ctx-randrsl ctx) (1- count))))))
 
 (defun rand-bits (ctx n)
+  "Return a random integer of at most N bits from the ISAAC-32 context CTX,
+built from as many 32-bit words as it needs.  Returns 0 when N is 0 or less."
   (let ((v 0))
     (loop while (> n 0) do
       (setq v (logior (ash v (min n 32))
@@ -77,9 +98,12 @@ their RANDRSL and RANDMEM arrays and disturb each other's output."
     v))
 
 (defmacro incf-wrap32 (a b)
+  "Add B to the place A, modulo 2^32."
   `(setf ,a (logand #xFFFFFFFF (+ ,a ,b))))
 
 (defmacro mix (a b c d e f g h)
+  "Mix the eight 32-bit places A to H, as the mix() macro in Jenkins' rand.c
+does when seeding."
   `(progn
      (setf ,a (logxor ,a (logand #xFFFFFFFF (ash ,b 11)))) (incf-wrap32 ,d ,a) (incf-wrap32 ,b ,c)
      (setf ,b (logxor ,b (logand #xFFFFFFFF (ash ,c -2)))) (incf-wrap32 ,e ,b) (incf-wrap32 ,c ,d)
@@ -91,55 +115,44 @@ their RANDRSL and RANDMEM arrays and disturb each other's output."
      (setf ,h (logxor ,h (logand #xFFFFFFFF (ash ,a -9)))) (incf-wrap32 ,c ,h) (incf-wrap32 ,a ,b)))
 
 (defun scramble (ctx)
-  (let (a b c d e f g h)
-    (setf a #x9e3779b9  b a  c a  d a  e a  f a  g a  h a) ; golden ratio
-
-    (loop for i from 0 below 4 do
-      (mix a b c d e f g h))
-
-    ;; Pass #1
-    (loop for i from 0 below 256 by 8 do
-      (incf-wrap32 a (aref (isaac-ctx-randrsl ctx) (+ i 0)))
-      (incf-wrap32 b (aref (isaac-ctx-randrsl ctx) (+ i 1)))
-      (incf-wrap32 c (aref (isaac-ctx-randrsl ctx) (+ i 2)))
-      (incf-wrap32 d (aref (isaac-ctx-randrsl ctx) (+ i 3)))
-      (incf-wrap32 e (aref (isaac-ctx-randrsl ctx) (+ i 4)))
-      (incf-wrap32 f (aref (isaac-ctx-randrsl ctx) (+ i 5)))
-      (incf-wrap32 g (aref (isaac-ctx-randrsl ctx) (+ i 6)))
-      (incf-wrap32 h (aref (isaac-ctx-randrsl ctx) (+ i 7)))
-      (mix a b c d e f g h)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 0)) a)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 1)) b)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 2)) c)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 3)) d)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 4)) e)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 5)) f)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 6)) g)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 7)) h))
-
-    ;; Pass #2
-    (loop for i from 0 below 256 by 8 do
-      (incf-wrap32 a (aref (isaac-ctx-randmem ctx) (+ i 0)))
-      (incf-wrap32 b (aref (isaac-ctx-randmem ctx) (+ i 1)))
-      (incf-wrap32 c (aref (isaac-ctx-randmem ctx) (+ i 2)))
-      (incf-wrap32 d (aref (isaac-ctx-randmem ctx) (+ i 3)))
-      (incf-wrap32 e (aref (isaac-ctx-randmem ctx) (+ i 4)))
-      (incf-wrap32 f (aref (isaac-ctx-randmem ctx) (+ i 5)))
-      (incf-wrap32 g (aref (isaac-ctx-randmem ctx) (+ i 6)))
-      (incf-wrap32 h (aref (isaac-ctx-randmem ctx) (+ i 7)))
-      (mix a b c d e f g h)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 0)) a)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 1)) b)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 2)) c)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 3)) d)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 4)) e)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 5)) f)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 6)) g)
-      (setf (aref (isaac-ctx-randmem ctx) (+ i 7)) h))
-
+  "Seed the ISAAC-32 context CTX from the words in its RANDRSL, as Jenkins'
+randinit(ctx, TRUE) does, generate its first block, set RANDCNT to 256 and
+return CTX."
+  (declare (type isaac-ctx ctx)
+           (optimize (speed 3)))
+  (let ((rsl (isaac-ctx-randrsl ctx))
+        (mem (isaac-ctx-randmem ctx))
+        ;; The golden ratio
+        (a #x9e3779b9) (b #x9e3779b9) (c #x9e3779b9) (d #x9e3779b9)
+        (e #x9e3779b9) (f #x9e3779b9) (g #x9e3779b9) (h #x9e3779b9))
+    (declare (type %block32 rsl mem)
+             (type %word32 a b c d e f g h))
+    (loop repeat 4 do (mix a b c d e f g h))
+    ;; Each pass adds the words of FROM to A to H, mixes them, and stores
+    ;; them in RANDMEM: first from the seed, then from RANDMEM itself.
+    (macrolet ((pass (from)
+                 `(loop for i of-type (integer 0 256) from 0 below 256 by 8
+                        do (incf-wrap32 a (aref ,from (logand i #xFF)))
+                           (incf-wrap32 b (aref ,from (logand (+ i 1) #xFF)))
+                           (incf-wrap32 c (aref ,from (logand (+ i 2) #xFF)))
+                           (incf-wrap32 d (aref ,from (logand (+ i 3) #xFF)))
+                           (incf-wrap32 e (aref ,from (logand (+ i 4) #xFF)))
+                           (incf-wrap32 f (aref ,from (logand (+ i 5) #xFF)))
+                           (incf-wrap32 g (aref ,from (logand (+ i 6) #xFF)))
+                           (incf-wrap32 h (aref ,from (logand (+ i 7) #xFF)))
+                           (mix a b c d e f g h)
+                           (setf (aref mem (logand i #xFF)) a
+                                 (aref mem (logand (+ i 1) #xFF)) b
+                                 (aref mem (logand (+ i 2) #xFF)) c
+                                 (aref mem (logand (+ i 3) #xFF)) d
+                                 (aref mem (logand (+ i 4) #xFF)) e
+                                 (aref mem (logand (+ i 5) #xFF)) f
+                                 (aref mem (logand (+ i 6) #xFF)) g
+                                 (aref mem (logand (+ i 7) #xFF)) h))))
+      (pass rsl)
+      (pass mem))
     (generate-next-isaac-block ctx)
     (setf (isaac-ctx-randcnt ctx) 256)
-
     ctx))
 
 ;; EOF

@@ -44,3 +44,10 @@
              (expect (every (lambda (l) (= 128 (length l))) (lines p64)))))
       (uiop:delete-file-if-exists p32)
       (uiop:delete-file-if-exists p64))))
+
+(deftest self-seed-count (:suite api :claim "INIT-SELF-SEED refuses a COUNT that isn't positive, which would leave its seed all zeros")
+  (dolist (count '(0 -1 -1/2 "3"))
+    (expect-signals type-error (init-self-seed :count count))
+    (expect-signals type-error (init-self-seed :count count :is64 t)))
+  ;; A fractional COUNT is rounded up, as before: 1/2 means one round.
+  (expect (typep (init-self-seed :count 1/2) 'isaac-ctx)))

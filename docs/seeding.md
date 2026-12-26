@@ -77,7 +77,8 @@ for one word:
 
 A new context whose seed is drawn from other contexts. In the first round,
 each of the 256 seed words is a word drawn from a new context from
-`init-kernel-seed`. Each further round, up to COUNT rounds in all, goes
+`init-kernel-seed`. Each further round, up to COUNT rounds in all, rounded
+up, goes
 through the 256 seed words in turn: it scrambles the context, which
 replaces the seed with a block of the context's output, and then adds a
 word from a new kernel-seeded context to one seed word, modulo the word
@@ -89,13 +90,17 @@ kernel; each further round costs 256 more kernel seeds and 256 more
 scrambles. A COUNT above 3 is recommended as a balance of speed and
 cryptographic strength.
 
-**Signals:** what `init-kernel-seed` signals.
+**Signals:** `type-error` unless COUNT is a positive real number, since
+with no rounds the seed would stay all zeros; otherwise what
+`init-kernel-seed` signals.
 
 ```lisp
 (isaac-ctx-p (init-self-seed))
 => T
 (isaac64-ctx-p (init-self-seed :count 2 :is64 t))
 => T
+(init-self-seed :count 0)
+;; signals TYPE-ERROR
 ```
 
 ### init-common-lisp-random-seed
