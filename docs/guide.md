@@ -120,9 +120,12 @@ it unsuitable for things like web session IDs unless its output goes
 through a cryptographic hash.
 
 **A2)** CL-ISAAC is written in portable ANSI Common Lisp, apart from
-asking the operating system for its seed, so it should perform similarly on
-every architecture your Lisp compiler targets. An early measurement found
-it roughly as fast as CMUCL 19d's Mersenne Twister on x86.
+asking the operating system for its seed, and its speed depends on the
+Lisp. On SBCL 2.6.11 on x86-64 Linux, version 2.1.2 generates about 290
+million ISAAC-32 words a second, about three quarters as many as Jenkins'
+`rand.c` compiled with `gcc -O3`, and about 430 million ISAAC-64 words, as
+many as his `isaac64.c`. Where 64-bit words don't fit in a fixnum, as in
+Clozure CL, ISAAC-64 makes bignums and is far slower than ISAAC-32.
 
 **Q)** How "random" can I expect these values to be?
 
@@ -132,3 +135,7 @@ cycles shorter than 2^40 values, that its expected cycle length is 2^8295
 values, and that no efficient method is known for deducing its internal
 state from its results. For the published attacks, see
 [Security](#security). Flaws in CL-ISAAC itself are the library's own.
+
+In 1998 Jenkins offered a $1000 prize for solving a challenge he set on
+breaking ISAAC. His page's text dates from about 2007, so whether the
+prize still stands isn't known.
