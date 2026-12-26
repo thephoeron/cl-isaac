@@ -46,22 +46,22 @@ The [guide's FAQ](./docs/guide.md#faq) covers why to use ISAAC instead of the Me
 
 ## PLATFORM SUPPORT
 
-GitHub Actions runs the test suite on seven implementations on Linux (Ubuntu 24.04, x86-64), and on some of them on Windows Server 2025 and macOS 15, whose random sources differ. Each comes from where the table says: the most recent binary release where there is one. Only SBCL's results decide whether a run passes; each of the others shows its own result. GCL isn't tested, because Quicklisp doesn't support it. No run has failures; the tests skipped are those of random functions that the system lacks or that CL-ISAAC doesn't call on that Lisp. Results for 2.1.1 on 2026-12-25:
+GitHub Actions runs the test suite on seven implementations on Linux (Ubuntu 24.04, x86-64), and on some of them on Windows Server 2025 and macOS 15, whose random sources differ. Each comes from where the table says: the most recent binary release where there is one. Only SBCL's results decide whether a run passes; each of the others shows its own result. GCL isn't tested, because Quicklisp doesn't support it. No run has failures; the tests skipped are those of random functions that the system lacks or that CL-ISAAC doesn't call on that Lisp. Results for 2.1.2 on 2026-12-26:
 
 | Implementation | System | Version (where it comes from) | Result |
 |---|---|---|---|
-| [SBCL][] | Linux | 2.6.11 (sbcl.org binary release) | passes: 44 tests, 4 skipped |
-| [SBCL][] | Windows | 2.6.11 (sbcl.org installer) | passes: 43 tests, 5 skipped |
-| [SBCL][] | macOS | 2.6.11 (Homebrew) | passes: 44 tests, 4 skipped |
-| [Clozure CL][] | Linux | 1.14 (GitHub binary release, linuxx8664) | passes: 44 tests, 4 skipped |
-| [Clozure CL][] | Windows | 1.14 (GitHub binary release, win64) | passes: 43 tests, 5 skipped |
-| [Clozure CL][] | Windows | 1.14 (GitHub binary release, win32) | passes: 43 tests, 5 skipped |
-| [ABCL][] | Linux | 1.9.2 (abcl.org binary release) | passes: 41 tests, 7 skipped |
-| [ABCL][] | Windows | 1.9.2 (abcl.org binary release) | passes: 38 tests, 10 skipped |
-| [ECL][] | Linux | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 41 tests, 7 skipped |
-| [CLASP CL][] | Linux | 3.0.1-432-g90f0ff882 (the Clasp developers' nightly Ubuntu 24.04 package; its releases have no binaries) | passes: 41 tests, 7 skipped |
-| [CLISP][] | Linux | 2.49.93+ (Ubuntu's package; CLISP's last release, 2.49, is from 2010) | passes: 41 tests, 7 skipped |
-| CMUCL | Linux | 21f (common-lisp.net 32-bit x86 binary release) | passes: 41 tests, 7 skipped |
+| [SBCL][] | Linux | 2.6.11 (sbcl.org binary release) | passes: 45 tests, 4 skipped |
+| [SBCL][] | Windows | 2.6.11 (sbcl.org installer) | passes: 44 tests, 5 skipped |
+| [SBCL][] | macOS | 2.6.11 (Homebrew) | passes: 45 tests, 4 skipped |
+| [Clozure CL][] | Linux | 1.14 (GitHub binary release, linuxx8664) | passes: 45 tests, 4 skipped |
+| [Clozure CL][] | Windows | 1.14 (GitHub binary release, win64) | passes: 44 tests, 5 skipped |
+| [Clozure CL][] | Windows | 1.14 (GitHub binary release, win32) | passes: 44 tests, 5 skipped |
+| [ABCL][] | Linux | 1.9.2 (abcl.org binary release) | passes: 42 tests, 7 skipped |
+| [ABCL][] | Windows | 1.9.2 (abcl.org binary release) | passes: 39 tests, 10 skipped |
+| [ECL][] | Linux | 21.2.1 (Ubuntu's package; ECL publishes no Linux binaries) | passes: 42 tests, 7 skipped |
+| [CLASP CL][] | Linux | 3.0.1-432-g90f0ff882 (the Clasp developers' nightly Ubuntu 24.04 package; its releases have no binaries) | passes: 42 tests, 7 skipped |
+| [CLISP][] | Linux | 2.49.93+ (Ubuntu's package; CLISP's last release, 2.49, is from 2010) | passes: 42 tests, 7 skipped |
+| CMUCL | Linux | 21f (common-lisp.net 32-bit x86 binary release) | passes: 42 tests, 7 skipped |
 
 LispWorks isn't in CI, so its suite is run by hand: 2.1.1 passes on LispWorks 8.1.2 (64-bit) on Windows 11, with 43 tests passed and 5 skipped.
 
