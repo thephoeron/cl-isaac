@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog][], and this project adheres to [Semant
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-26
+
+### Fixed
+
+- `init-self-seed` with a COUNT of 0 or less ran no rounds, so it returned the null seed's context after its first block: fully predictable. It now signals a `type-error` unless COUNT is a positive real number.
+- The seeds no longer catch errors from making an ISAAC-64 context. Had one been caught, three seeds would have quietly returned an ISAAC-32 context, and `init-self-seed` would have returned `nil`.
+
+### Changed
+
+- The generators, `rand32`, `rand64` and the seeding scrambles have type declarations. On SBCL 2.6.11 on x86-64 Linux, ISAAC-32 is about 40% faster and ISAAC-64 about 60% faster; on Clozure CL 1.14, ISAAC-32 is about 2.4 times as fast. Output is unchanged.
+- Every exported function and macro in `isaac-32.lisp` and `isaac-64.lisp` has a docstring.
+- The README no longer lists platforms last tested on 1.0.x or makes speed claims that no longer hold; the guide's FAQ gives measured speeds instead. Jenkins' $1000 prize is described as what it was: for a challenge he set in 1998.
+- `.gitignore` covers compiled files from LispWorks, ECL, CLISP, ABCL and Clasp.
+
+### Removed
+
+- `test-self-seed-64`, an unused internal function that wrote a file.
+
 ## [2.1.1] - 2026-12-25
 
 ### Security
