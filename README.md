@@ -1,6 +1,7 @@
 # CL-ISAAC
 
 [![Quicklisp](https://quickdocs.org/badge/cl-isaac.svg)](https://quickdocs.org/cl-isaac/)
+[![CI](https://github.com/thephoeron/cl-isaac/actions/workflows/ci.yml/badge.svg)](https://github.com/thephoeron/cl-isaac/actions/workflows/ci.yml)
 [![BSD Simplified License](https://img.shields.io/badge/license-BSD%20Simplified-blue.svg)](./LICENSE)
 
 Optimized Common Lisp library of Bob Jenkins' ISAAC-32 and ISAAC-64 algorithms, fast cryptographic random number generators: Indirection, Shift, Accumulate, Add, and Count. Available in Quicklisp.
