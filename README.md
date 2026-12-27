@@ -15,6 +15,8 @@ All notable changes to this project are documented in [CHANGELOG.md](./CHANGELOG
 
 Make sure you have the latest Quicklisp distribution. Include CL-ISAAC as a dependency in your system definition, or evaluate `(ql:quickload "cl-isaac")` from the REPL.
 
+Quicklisp's dist of 2026-12-26 has version 2.1.0. Two changes came after it: 2.1.1 throws away the first block after a secure seed, and 2.1.2 makes `init-self-seed` signal an error for a `:count` of zero or less, which used to give predictable output. To have them before the next dist, clone this repository into `~/quicklisp/local-projects/`, and the same `ql:quickload` loads your copy.
+
 Make a seeded context, then draw random numbers from it. A random 128-bit session ID, as 32 hexadecimal digits:
 
 ```lisp
